@@ -20,7 +20,7 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 
 ---
 
-## 13 Genre-Covering Visual Archetypes
+## 14 Genre-Covering Visual Archetypes
 
 ### 1. Poetic Silhouette (诗意剪影绘本)
 - **Genres**: Folk, Ballad, Acoustic, Indie Folk, Healing
@@ -99,3 +99,9 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 - **Palette**: Haze violet (`#2e1065`), faded sakura (`#f472b6`), ice mist (`#7dd3fc`), soft dusk (`#1e1b4b`)
 - **Motifs**: Overlapping `radialGradient` bokeh orbs, slow double-exposure silhouette ghosts, drifting dreamy horizon haze.
 - **Motion**: Weightless float, gentle phase-shifted double-exposure drift, soft breathing opacity on `energy`.
+
+### 14. Knowledge Explainer & Tech Tutorial (知识科普与幽默图解)
+- **Genres**: Video Tutorials, Tech Explainers, Douyin/Bilibili Educational Shorts, Storytelling Narration (Voiceover + BGM)
+- **Palette**: Deep slate (`#0f172a`), crisp card (`#1e293b`), highlight cyan (`#38bdf8`), punchline amber (`#fbbf24`), warning coral (`#fb7185`)
+- **Motifs**: Progressive node-link diagrams (replacing static mind maps), data-flow packets moving along curved paths, side-by-side comparison cards, witty callout badges / stamp pop-ups (`"重点!"`, `"别踩坑"`).
+- **Motion**: Progressive `stroke-dashoffset` line growth synced to `.srt` voiceover timestamps, **Focus Dimming** (dimming inactive nodes to `0.18` opacity), snappy `easeOutBack` punchline pop-ups.

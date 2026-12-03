@@ -8,9 +8,9 @@ Compatible with **WorkBuddy**, **Antigravity**, **Claude Code**, **Cursor**, **C
 
 - **20ms Precision 3-Band & Beat Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, `kick_beats`, `snare_beats`, and 50Hz `bass` / `mid` / `high` curves.
 - **4-Act Narrative Framework** (`references/narrative_guide.md`): Guides agents to craft cohesive 起·承·转·合 visual storytelling with a persistent protagonist motif, pre-drop anticipation, and emotional callbacks.
-- **LRC Lyric Sync** (`scripts/parse_lrc.py`): Converts `.lrc` files into timed `LYRICS` JSON.
+- **LRC / SRT / VTT Sync** (`scripts/parse_lrc.py`): Converts `.lrc` lyrics or `.srt`/`.vtt` voiceover subtitles into timed `LYRICS` JSON for both MVs and video tutorials.
 - **Deterministic `renderFrame(t)` Architecture**: 100% frame-accurate sync between browser preview and MP4 export—no dropped frames.
-- **13 Genre Archetypes & Editorial Cinema Aesthetics** (`references/visual_styles.md`, `references/svg_fx_cookbook.md`, `examples/`): Poetic Silhouette, Cyber Neon, Bauhaus, Kinetic Typography, Cosmic Orbital, Eastern Ink (`山月行`), Retro Risograph, Liquid Chrome, Brutalist Monochrome, Rock/Punk Zine, Jazz Noir, Orchestral Sacred Light, and Shoegaze Dream Pop.
+- **14 Genre & Explainer Archetypes** (`references/visual_styles.md`, `references/svg_fx_cookbook.md`, `examples/`): Poetic Silhouette, Cyber Neon, Bauhaus, Kinetic Typography, Cosmic Orbital, Eastern Ink (`山月行`), Retro Risograph, Liquid Chrome, Brutalist Monochrome, Rock/Punk Zine, Jazz Noir, Orchestral Sacred Light, Shoegaze Dream Pop, and Knowledge Explainer & Tech Tutorial.
 - **Multi-Aspect Parallel MP4 Export** (`scripts/export_mp4.py`): Supports `16:9`, `9:16` (vertical), and `1:1` presets, `--workers N` parallel Chromium rendering, `--draft` mode, and `--cover` poster PNG export.
 
 ## Installation

@@ -267,3 +267,26 @@ function drawCanvasParticles(t, energy, high) {
 - **`GSAP`** (complex multi-element choreography):
   Create `const tl = gsap.timeline({ paused: true });` at startup, then inside `renderFrame(t)` call `tl.seek(t);` (never let GSAP auto-play during `?export=1`).
 - *Offline tip*: If using any external library, prefer bundling/inlining it or verifying network availability before export.
+
+---
+
+## 11. Tutorial & Knowledge Explainer FX
+
+### A. Data / Signal Packet Moving Along Any `<path>` (`getPointAtLength`)
+```js
+// At init: const flowLen = flowPath.getTotalLength();
+function moveAlongPath(dotEl, pathEl, totalLen, progress) {
+  const pt = pathEl.getPointAtLength(clamp(progress, 0, 1) * totalLen);
+  dotEl.setAttribute('cx', pt.x.toFixed(1));
+  dotEl.setAttribute('cy', pt.y.toFixed(1));
+}
+```
+
+### B. Focus Dimming (Spotlight Current Concept)
+Keep viewers focused by smoothly dimming inactive diagram blocks to `0.18` when explaining a specific step:
+```js
+function focusDim(el, activeFactor) {
+  // activeFactor: 0 (inactive) -> 1 (focused)
+  el.setAttribute('opacity', lerp(0.18, 1.0, clamp(activeFactor, 0, 1)).toFixed(2));
+}
+```

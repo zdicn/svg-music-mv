@@ -54,9 +54,9 @@ Extract exact duration, energy curve, 3-band frequencies (`bass`, `mid`, `high`)
 ```bash
 python scripts/analyze_audio.py "<audio_path>" --out "<work_dir>/audio_analysis.json"
 ```
-If the user provides an `.lrc` lyric file, convert it to `LYRICS` JSON:
+If the user provides an `.lrc`, `.srt`, or `.vtt` lyric/voiceover subtitle file, convert it to `LYRICS` JSON:
 ```bash
-python scripts/parse_lrc.py "<lyrics.lrc>" --out "<work_dir>/lyrics.json"
+python scripts/parse_lrc.py "<lyrics_or_subs>" --out "<work_dir>/lyrics.json"
 ```
 This produces `audio_analysis.json` containing:
 - `duration`: total seconds
@@ -72,7 +72,7 @@ This produces `audio_analysis.json` containing:
 ### Step 3: Design the Narrative Arc & Storyboard
 Before writing the full MV code, design a **4-Act Visual Narrative (起·承·转·合)** following [references/narrative_guide.md](references/narrative_guide.md):
 1. **Protagonist Motif & Metamorphosis**: Define a persistent visual subject that evolves from Act I to Act IV rather than disconnected abstract loops.
-2. **Visual Style**: Pick or blend from the 13 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome, Rock/Punk Zine, Jazz Noir, Orchestral Sacred Light, Shoegaze Dream Pop).
+2. **Visual Style**: Pick or blend from the 14 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome, Rock/Punk Zine, Jazz Noir, Orchestral Sacred Light, Shoegaze Dream Pop, Knowledge Explainer & Tech Tutorial).
 3. **Aesthetic Discipline**: Follow the **3-Layer Depth Architecture** (Atmosphere -> Story & Form -> Texture & Framing) and **70/20/10 Color Ratio** to avoid generic visuals.
 4. **4-Act Scene & Beat Mapping**: Map the user's imagery/metaphors onto `audio_analysis.json` timestamps, including a **0.5s pre-drop breath** before the chorus climax.
 
