@@ -93,6 +93,9 @@ Follow these rules strictly so both browser preview and Playwright MP4 export st
 3. **Zero Per-Frame DOM Creation**: Create all particles/lines once at startup; inside `renderFrame(t)`, only mutate attributes (`setAttribute`).
 4. **10% Background Bleed**: Because `#camera-rig` pans and zooms, size background `<rect>` and terrain paths with at least 10% bleed (e.g., `x="-150" y="-150" width="2220" height="1380"`) so edges never expose blank bars.
 5. **Reliable Fonts**: Prefer clean local/system font stacks (e.g., `"PingFang SC", "Microsoft YaHei", "Noto Serif SC", sans-serif`) rather than slow external font CDNs that delay `networkidle`.
+6. **Always Scale Around Element Center**: SVG `scale(s)` scales around `(0, 0)` (top-left), causing off-center graphics to fly diagonally. Always use `translate(cx cy) scale(s) translate(-cx -cy)` or draw the sub-motif centered at `(0, 0)` inside a positioned `<g>`.
+7. **Safe Layout Zones (Zero Text/Art Overlap)**: On `1920×1080`, keep `y < 250` for titles/HUD, `y = 260–840` as the **pure visual stage** (never place redundant floating captions on top of hero illustrations), and `y > 850` for subtitles/caption cards.
+8. **Reuse Persistent Props**: When consecutive scenes share the same stage prop (e.g., a pan, boat, or room), keep one persistent `<g>` and transform its contents continuously rather than duplicating static copies.
 
 ### Long-Duration Videos (>10 min Tutorials / Podcasts)
 - **Reduce Analysis Size**: Use `--step 0.05` or `0.1` in `analyze_audio.py` to keep embedded JSON lightweight.
