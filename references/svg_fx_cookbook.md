@@ -346,3 +346,56 @@ orbitTp.setAttribute('startOffset', `${((t * 4) % 100).toFixed(2)}%`);
 const s = lerp(1.55, 1.0, easeOutBack(sceneProgress(t, popStart, popStart + 0.25)));
 stampGroup.setAttribute('transform', `translate(960 320) scale(${s.toFixed(3)}) rotate(-4)`);
 ```
+
+---
+
+## 13. Popular Motion & Viral FX Library (流行特效积木)
+
+### A. Squash & Stretch Jump (Q弹跳跃与挤压拉伸)
+Preserves visual volume (`sx * sy ≈ 1`) when icons, characters, or lyrics bounce on beats:
+```js
+function applyBounce(el, cx, cy, t, jumpStart, jumpDur = 0.5, height = 90) {
+  const p = sceneProgress(t, jumpStart, jumpStart + jumpDur);
+  const arc = Math.sin(p * Math.PI); // 0 -> 1 -> 0
+  const yOff = -arc * height;
+  const sy = p < 0.15 ? lerp(0.78, 1.18, p / 0.15) : lerp(1.15, 1.0, (p - 0.15) / 0.85);
+  const sx = 1 / sy;
+  el.setAttribute('transform', `translate(${cx} ${(cy + yOff).toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-cy})`);
+}
+```
+
+### B. Deterministic Glitch Jitter (故障抖动 / 反转瞬态)
+Zero `Math.random()`—uses high-frequency sine hash so MP4 export matches preview:
+```js
+function glitchOffset(t, triggerStart, triggerDur = 0.28) {
+  if (t < triggerStart || t > triggerStart + triggerDur) return { dx: 0, dy: 0, active: false };
+  const h1 = Math.sin(t * 173.3) * 43758.5453;
+  const h2 = Math.sin(t * 291.7) * 19341.1234;
+  return {
+    dx: ((h1 - Math.floor(h1)) - 0.5) * 36,
+    dy: ((h2 - Math.floor(h2)) - 0.5) * 12,
+    active: true,
+  };
+}
+```
+
+### C. Whip-Pan Transition (高速甩镜切换)
+Sweep outgoing Scene 1 left (`0 -> -1920`) and incoming Scene 2 from right (`1920 -> 0`) in `0.32s` using `easeInOutCubic`:
+```js
+const w = easeInOutCubic(sceneProgress(t, cutTime, cutTime + 0.32));
+scene1.setAttribute('transform', `translate(${(-w * 1920).toFixed(1)}, 0)`);
+scene2.setAttribute('transform', `translate(${((1 - w) * 1920).toFixed(1)}, 0)`);
+```
+
+### D. Card-Flip Switch (SVG 翻牌切换)
+Flip between Front (old concept) and Back (new concept) by scaling X through `0`:
+```js
+const p = easeInOutCubic(sceneProgress(t, flipTime, flipTime + 0.45));
+const sx = Math.abs(Math.cos(p * Math.PI));
+cardFront.style.display = p < 0.5 ? 'block' : 'none';
+cardBack.style.display = p >= 0.5 ? 'block' : 'none';
+cardGroup.setAttribute('transform', `translate(960 540) scale(${sx.toFixed(3)}, 1) translate(-960 -540)`);
+```
+
+### E. Radial Speed Lines (高能爆发速度线)
+Create 36 radial `<line>` elements around `(960, 540)` at startup (inner radius `380..520` to outer `1200`), then toggle opacity & length jitter with `beatEnvelope(t)` or `high` during chorus/punchline moments.
