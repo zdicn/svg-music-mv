@@ -49,6 +49,13 @@ python scripts/check_env.py
 - `ffmpeg` / `ffprobe` are used for audio analysis and MP4 muxing.
 - `playwright` (with Chromium) is required only in Step 5 for MP4 export.
 
+#### Tutorial / Course Mode (When No Audio Is Uploaded)
+Never silently leave a tutorial as a silent `silence.wav` video. When the user requests a course, tutorial, or explainer without uploading audio, write a conversational narration script first and **let the user choose** a voiceover option:
+1. **Free Zero-Key TTS (`edge-tts`)**: Generates both `.mp3` and `.srt` in one command (`edge-tts --voice zh-CN-XiaoxiaoNeural --file script.txt --write-media voice.mp3 --write-subtitles voice.srt`).
+2. **High-Expressiveness Commercial / Local TTS**: MiniMax Speech, Volcengine Doubao, Aliyun CosyVoice, ElevenLabs, OpenAI `gpt-4o-mini-tts`, or local **CosyVoice 2 / Fish Speech / ChatTTS** (run `faster-whisper` on the output audio if `.srt` is not provided).
+3. **User Recording**: User records and uploads their own voiceover (transcribe with `faster-whisper` if `.srt` is needed).
+- *Optional BGM Mixing*: Mix subtle background music (`12%–18%` volume) or use FFmpeg `sidechaincompress` ducking under the voiceover before running Step 2.
+
 ### Step 2: Analyze the Audio (and Optional LRC Lyrics)
 Extract exact duration, energy curve, 3-band frequencies (`bass`, `mid`, `high`), and beat/onset timestamps:
 ```bash
