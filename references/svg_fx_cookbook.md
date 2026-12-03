@@ -290,3 +290,59 @@ function focusDim(el, activeFactor) {
   el.setAttribute('opacity', lerp(0.18, 1.0, clamp(activeFactor, 0, 1)).toFixed(2));
 }
 ```
+
+---
+
+## 12. Kinetic Text & Title FX (SVG Typography)
+
+### A. Stroke-Draw Title (Neon / Handwriting Reveal)
+```xml
+<text id="hero-title" x="960" y="540" text-anchor="middle" font-size="96" font-weight="800"
+      fill="#ffffff" fill-opacity="0" stroke="#38bdf8" stroke-width="2"
+      stroke-dasharray="900" stroke-dashoffset="900">SONG TITLE</text>
+```
+```js
+const p = sceneProgress(t, 0.5, 3.0);
+heroTitle.setAttribute('stroke-dashoffset', (900 * (1 - easeInOutCubic(p))).toFixed(1));
+heroTitle.setAttribute('fill-opacity', clamp((p - 0.65) / 0.35, 0, 1).toFixed(2));
+```
+
+### B. `<clipPath>` Mask Slide-In (Editorial Subtitle)
+```xml
+<clipPath id="lyric-box"><rect x="260" y="870" width="1400" height="80" /></clipPath>
+<g clip-path="url(#lyric-box)"><text id="slide-lyric" x="960" y="935" text-anchor="middle" ...></text></g>
+```
+```js
+const enter = easeOutBack(sceneProgress(t, line.start, line.start + 0.35));
+slideLyric.setAttribute('transform', `translate(0, ${lerp(75, 0, enter).toFixed(1)})`);
+```
+
+### C. Gradient Sweep (Karaoke / Metallic Highlight)
+```xml
+<linearGradient id="sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+  <stop id="sweep-a" offset="0%" stop-color="#fbbf24" />
+  <stop id="sweep-b" offset="0%" stop-color="#64748b" />
+</linearGradient>
+```
+```js
+const pct = `${(sceneProgress(t, line.start, line.end) * 100).toFixed(1)}%`;
+sweepA.setAttribute('offset', pct);
+sweepB.setAttribute('offset', pct);
+```
+
+### D. Curved Orbit Text (`<textPath>`)
+```xml
+<path id="orbit-text-path" d="M 960,540 m -320,0 a 320,320 0 1,1 640,0 a 320,320 0 1,1 -640,0" fill="none" />
+<text font-size="22" letter-spacing="8" fill="#e2e8f0">
+  <textPath id="orbit-tp" href="#orbit-text-path" startOffset="0%">SIDE A • ANALOG DREAMS •</textPath>
+</text>
+```
+```js
+orbitTp.setAttribute('startOffset', `${((t * 4) % 100).toFixed(2)}%`);
+```
+
+### E. Punchline Stamp Pop-Up (Tutorial Humor Callout)
+```js
+const s = lerp(1.55, 1.0, easeOutBack(sceneProgress(t, popStart, popStart + 0.25)));
+stampGroup.setAttribute('transform', `translate(960 320) scale(${s.toFixed(3)}) rotate(-4)`);
+```
