@@ -205,3 +205,33 @@ For **Shoegaze / Dream Pop**, never blur 30 circles with `feGaussianBlur`—use 
 </radialGradient>
 ```
 For **Orchestral**, vibrate 12 parallel horizontal strings (`y0 + idx * 24`) using `Math.sin(t * (6 + idx * 0.7)) * (4 + mid * 28)` at the midpoint control of a quadratic Bézier `M0,y Q960,yMid 1920,y`.
+
+---
+
+## 9. Scene Transitions & Match Cuts
+Never rely solely on slow crossfades. Always cull hidden scenes (`opacity <= 0.005` -> `display: none`) via `setSceneState(sceneEl, opacity)`.
+
+### A. Beat Smash Cut + Flash (`flashCut`)
+Place `<rect id="flash-rect" x="-150" y="-150" width="2220" height="1380" fill="#ffffff" opacity="0" pointer-events="none"/>` near the top of `<svg>`, then:
+```js
+const f = flashCut(t, [48.0, 96.5], 0.14);
+flashRect.setAttribute('opacity', (f * 0.85).toFixed(2));
+```
+
+### B. `<clipPath>` Iris / Shutter Wipe
+```xml
+<clipPath id="iris-wipe">
+  <circle id="iris-circle" cx="960" cy="540" r="0" />
+</clipPath>
+<!-- Apply to incoming scene: <g id="scene-2" clip-path="url(#iris-wipe)"> -->
+```
+```js
+const w = wipeProgress(t, 32.0, 0.75);
+irisCircle.setAttribute('r', (w * 1250).toFixed(1));
+```
+
+### C. Match Cut (Camera Dive)
+Before the cut (`t = 31.2 -> 32.0`), zoom `#camera-rig` into a central glowing circle (e.g., moon/window) until it fills the viewport; at `t = 32.0`, hard-cut to Scene 2 where that same circle becomes the new scene's sun or spotlight.
+
+### D. Atmospheric Occlusion (Fog / Ink Sweep)
+Sweep an oversized soft gradient blob across `x: -600 -> 2520` over `1.0s`; swap Scene 1 -> Scene 2 at the exact midpoint (`0.5s`) when the blob covers the frame.

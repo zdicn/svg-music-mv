@@ -220,6 +220,28 @@
       return Math.min(clamp((t - (start - fade)) / fade, 0, 1), clamp((end + fade - t) / fade, 0, 1));
     }
 
+    // Cull inactive scenes with display:none for fast MP4 export
+    function setSceneState(el, opacity) {
+      if (opacity <= 0.005) {
+        el.style.display = 'none';
+      } else {
+        el.style.display = 'block';
+        el.setAttribute('opacity', clamp(opacity, 0, 1).toFixed(3));
+      }
+    }
+
+    // Hard-cut flash overlay opacity (0..1) right after cut timestamps
+    function flashCut(t, cutTimes, duration = 0.14) {
+      let peak = 0;
+      for (let i = 0; i < cutTimes.length; i++) {
+        const dt = t - cutTimes[i];
+        if (dt >= 0 && dt < duration) peak = Math.max(peak, 1 - dt / duration);
+      }
+      return peak;
+    }
+
+    const wipeProgress = (t, cutTime, duration = 0.7) => easeInOutCubic(clamp((t - cutTime) / duration, 0, 1));
+
     function activeLyric(t) {
       for (const line of LYRICS) {
         if (t >= line.start && t <= line.end) return line;
