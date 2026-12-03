@@ -10,7 +10,8 @@ Before writing SVG code, establish:
 
 ---
 
-## 2. The 4-Act Visual Arc (起 · 承 · 转 · 合)
+## 2. The 4-Act Visual Arc (起 · 承 · 转 · 合) — With Dynamic Scene Cuts
+**CRITICAL**: A 4-Act narrative arc is an *emotional structure*, NOT 4 static slides. Within these 4 acts, **change locations, camera framing (Wide / Medium / Close-up / Split-Panel), and visual layouts every 8–20 seconds** on energetic songs (6–10+ scenes total) so the MV feels alive, never like a single-backdrop screensaver.
 
 ### Act I · 起 — Setup & Stillness (`intro`)
 - **Sensory Goal**: Draw the viewer in with mystery and breathing room.
