@@ -484,3 +484,36 @@ Make characters, props, and weather feel like they inhabit **one unified world**
 - **Unified Wind Phase**: Drive tree sway, character scarf/hair, and drifting rain/petals with the same wind phase `Math.sin(t * 1.8)` so everything responds to the same breeze.
 - **Unified Light & Reflections**: When a warm lamp turns on or lightning flashes (`flashCut`), tint both the character rim-light and nearby prop/ground reflections in the same frame.
 - **Weather Layers**: Put distant mist/rain behind the character (`opacity: 0.25`) and fast foreground rain/petals in front (`opacity: 0.55`) for instant 2.5D depth.
+
+---
+
+## 18. Character Edge Peek-In & Diagonal Color-Bar Wipe
+
+### A. Big-Head / Character Edge Peek-In (大头从屏幕边缘探出)
+Pop a character's head/bust from the left, right, or bottom edge on `snare_beats` or vocal hooks using `easeOutBack`:
+```js
+// Side peek from left edge (x: -260 -> 40) with playful tilt
+function applyEdgePeek(el, t, start, dur = 2.4) {
+  if (t < start || t > start + dur) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const enter = easeOutBack(sceneProgress(t, start, start + 0.35));
+  const exit = easeInOutCubic(sceneProgress(t, start + dur - 0.3, start + dur));
+  const x = lerp(-260, 40, enter * (1 - exit));
+  const tilt = lerp(-18, 6, enter) + Math.sin(t * 4) * 2;
+  el.setAttribute('transform', `translate(${x.toFixed(1)} 720) rotate(${tilt.toFixed(2)})`);
+}
+```
+
+### B. Diagonal Color-Bar Wipe (斜向色条动态切场景)
+Sweep 2–3 angled color bars across the viewport over `0.45s`; switch the underlying Scene A -> Scene B at `p = 0.5`:
+```xml
+<g id="wipe-bars" transform="rotate(-14 960 540)" pointer-events="none">
+  <rect id="wipe-b1" x="-2600" y="-400" width="2400" height="1900" fill="#ff758f" />
+  <rect id="wipe-b2" x="-2850" y="-400" width="2400" height="1900" fill="#fde047" />
+</g>
+```
+```js
+const wp = easeInOutCubic(sceneProgress(t, cutTime - 0.22, cutTime + 0.23));
+wipeB1.setAttribute('x', lerp(-2600, 2200, wp).toFixed(1));
+wipeB2.setAttribute('x', lerp(-2850, 2200, clamp(wp * 1.12 - 0.08, 0, 1)).toFixed(1));
+```

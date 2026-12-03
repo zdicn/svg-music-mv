@@ -93,6 +93,7 @@ This produces `audio_analysis.json` containing:
 3. Embed the `audio_analysis.json` data and implement `window.renderFrame(t)`:
    - Drive `#camera-rig` with `applyCamera(cameraRig, t, bass, energy)` for subtle cinematic motion.
    - Use `beatEnvelope(t, ANALYSIS.kick_beats)` for heavy camera/core impacts (with pre-beat anticipation) and `beatEnvelope(t, ANALYSIS.snare_beats)` for crisp geometric/lyric accents; drive continuous motion with `mid` and `high`.
+   - **Dynamic Transitions & Character Playfulness**: Do NOT make every scene cut a plain `0ms` hard cut. Mix **Whip-Pan**, **Diagonal Color-Bar Wipes**, **`<clipPath>` Iris/Split-Panel**, and playful **Character Edge Peek-Ins** (heads/props peeking in from screen edges on hooks) from [references/svg_fx_cookbook.md](references/svg_fx_cookbook.md).
    - Use `sceneProgress(t, start, end)` and `sceneOpacity(t, start, end, fade)` to choreograph the 4-Act story progression.
    - If lyrics are available, render synchronized kinetic typography with entrance/exit animations.
    - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling (or `0 0 1080 1920` / `0 0 1080 1080` when targeting `9:16` / `1:1`, shifting the visual center accordingly).
