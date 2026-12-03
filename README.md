@@ -6,7 +6,8 @@ Compatible with **WorkBuddy**, **Antigravity**, **Claude Code**, **Cursor**, **C
 
 ## Features
 
-- **20ms Precision 3-Band & Beat Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, `kick_beats`, `snare_beats`, and 50Hz `bass` / `mid` / `high` curves.
+- **20ms Precision 3-Band & Phase-Locked Beat Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract autocorrelation BPM, `kick_beats`, `snare_beats`, phase-locked `downbeats`, and 50Hz `bass` / `mid` / `high` curves.
+- **Automated Smoke-Test Validator** (`scripts/validate_mv.py`): Verifies `window.renderFrame(t)`, SVG bounding box, audio file paths, and zero JS runtime errors before preview or export.
 - **4-Act Narrative Framework** (`references/narrative_guide.md`): Guides agents to craft cohesive 起·承·转·合 visual storytelling with a persistent protagonist motif, pre-drop anticipation, and emotional callbacks.
 - **LRC / SRT / VTT Sync** (`scripts/parse_lrc.py`): Converts `.lrc` lyrics or `.srt`/`.vtt` voiceover subtitles into timed `LYRICS` JSON for both MVs and video tutorials.
 - **Deterministic `renderFrame(t)` Architecture**: 100% frame-accurate sync between browser preview and MP4 export—no dropped frames.

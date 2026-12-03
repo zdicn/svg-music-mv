@@ -60,8 +60,8 @@ python scripts/parse_lrc.py "<lyrics_or_subs>" --out "<work_dir>/lyrics.json"
 ```
 This produces `audio_analysis.json` containing:
 - `duration`: total seconds
-- `estimated_bpm`: tempo estimate
-- `beats` / `kick_beats` / `snare_beats`: 20ms-precision onset timestamps (seconds) separating low-end kicks from mid-high snares/claps
+- `estimated_bpm`: autocorrelation tempo estimate (`70–175` BPM)
+- `beats` / `kick_beats` / `snare_beats` / `downbeats`: 20ms-precision onset timestamps (seconds) plus phase-locked bar-1 `downbeats`
 - `energy_step`: sampling interval (default `0.02`s / 50Hz)
 - `energy`: normalized `[0..1]` overall energy array
 - `bass`: normalized `[0..1]` low-frequency energy (`<=160 Hz`, kick/sub-bass)
@@ -98,17 +98,21 @@ Follow these rules strictly so both browser preview and Playwright MP4 export st
 - **Reduce Analysis Size**: Use `--step 0.05` or `0.1` in `analyze_audio.py` to keep embedded JSON lightweight.
 - **Lower FPS for Explainers**: Use `--fps 24` or `--fps 15` in `export_mp4.py` for diagram/tutorial videos to cut render time in half.
 - **Split by Chapters**: Render 3–5 minute chapters as separate HTML/MP4 files (with chapter title cards every 2–4 minutes), then merge losslessly with `ffmpeg -f concat -safe 0 -i chapters.txt -c copy final.mp4`.
-4. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
-5. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
+4. Run the smoke-test validator before handing off to the user:
+   ```bash
+   python scripts/validate_mv.py "<work_dir>/mv.html" --duration <duration_sec>
+   ```
+5. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
+6. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
 
 ### Step 5: Export to MP4 (After User Approval)
 Once the user is satisfied, verify `playwright` and `ffmpeg` are ready (from `check_env.py`), then run:
 
 - **Fast Draft** (720p @ 24fps, recommended for quick check):
   ```bash
-  python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_draft.mp4" --draft
+  python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_draft.mp4" --draft --fast-jpeg
   ```
-- **Final HD** (supports `--aspect 16:9 | 9:16 | 1:1`, `--workers N` parallel rendering, and `--cover` poster capture):
+- **Final HD** (supports `--aspect 16:9 | 9:16 | 1:1`, `--workers N` parallel rendering, `--fast-jpeg`, and `--cover` poster capture):
   ```bash
   python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_final.mp4" --aspect 16:9 --workers 4 --cover "<work_dir>/cover.png"
   ```

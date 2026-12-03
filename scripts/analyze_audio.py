@@ -157,24 +157,44 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.02) -> d
     snare_beats = _detect_peaks(snare_flux, step_sec, min_gap_sec=0.22, mult=1.75)
     beats = _detect_peaks(combined_flux, step_sec, min_gap_sec=0.26, mult=1.6)
 
-    # Rough BPM estimate from median inter-beat interval
+    # Autocorrelation BPM estimation across 70..175 BPM (more robust than median IBI)
     estimated_bpm = 120.0
-    bpm_source = kick_beats if len(kick_beats) >= 4 else beats
-    if len(bpm_source) >= 4:
-        intervals = [
-            bpm_source[i] - bpm_source[i - 1]
-            for i in range(1, len(bpm_source))
-            if 0.28 <= (bpm_source[i] - bpm_source[i - 1]) <= 1.5
-        ]
-        if intervals:
-            intervals.sort()
-            median_ibi = intervals[len(intervals) // 2]
-            bpm = 60.0 / median_ibi
-            while bpm < 70:
-                bpm *= 2
-            while bpm > 175:
-                bpm /= 2
-            estimated_bpm = round(bpm, 1)
+    n_flux = len(combined_flux)
+    min_lag = max(1, int(round((60.0 / 175.0) / step_sec)))
+    max_lag = min(n_flux // 2, int(round((60.0 / 70.0) / step_sec)))
+    if max_lag > min_lag and n_flux > 20:
+        best_lag = min_lag
+        best_score = -1.0
+        for lag in range(min_lag, max_lag + 1):
+            score = sum(combined_flux[i] * combined_flux[i + lag] for i in range(n_flux - lag))
+            if score > best_score:
+                best_score = score
+                best_lag = lag
+        if best_score > 1e-6:
+            estimated_bpm = round(60.0 / (best_lag * step_sec), 1)
+
+    # Phase-locked beat grid & downbeats (bar 1 every 4 beats)
+    downbeats: list[float] = []
+    beat_period = 60.0 / max(40.0, estimated_bpm)
+    period_steps = max(1, int(round(beat_period / step_sec)))
+    if n_flux > period_steps * 4:
+        best_phase = 0
+        best_phase_score = -1.0
+        for phase in range(period_steps):
+            s = sum(kick_flux[i] for i in range(phase, n_flux, period_steps))
+            if s > best_phase_score:
+                best_phase_score = s
+                best_phase = phase
+
+        # Pick strongest of the 4 beat positions in a 4/4 bar as Bar 1
+        bar_scores = [0.0, 0.0, 0.0, 0.0]
+        for b_idx, frame in enumerate(range(best_phase, n_flux, period_steps)):
+            bar_scores[b_idx % 4] += kick_flux[frame]
+        bar_offset = max(range(4), key=lambda k: bar_scores[k])
+
+        for b_idx, frame in enumerate(range(best_phase, n_flux, period_steps)):
+            if b_idx % 4 == bar_offset:
+                downbeats.append(round(frame * step_sec, 3))
 
     return {
         "energy_step": step_sec,
@@ -185,6 +205,7 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.02) -> d
         "beats": beats,
         "kick_beats": kick_beats,
         "snare_beats": snare_beats,
+        "downbeats": downbeats,
         "estimated_bpm": estimated_bpm,
     }
 

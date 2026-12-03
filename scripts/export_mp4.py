@@ -66,6 +66,7 @@ def render_shard(
     height: int,
     fps: int,
     draft: bool,
+    fast_jpeg: bool,
     video_out: Path,
     cover_frame: int | None = None,
     cover_out: Path | None = None,
@@ -74,13 +75,14 @@ def render_shard(
 
     ffmpeg = shutil.which("ffmpeg")
     assert ffmpeg is not None
+    img_codec = "mjpeg" if fast_jpeg else "png"
     ffmpeg_cmd = [
         ffmpeg,
         "-y",
         "-f",
         "image2pipe",
         "-vcodec",
-        "png",
+        img_codec,
         "-framerate",
         str(fps),
         "-i",
@@ -108,13 +110,17 @@ def render_shard(
             for idx, frame_idx in enumerate(range(start_frame, end_frame)):
                 t = frame_idx / fps
                 page.evaluate(f"window.renderFrame({t:.5f})")
-                png_bytes = page.screenshot(type="png")
+                frame_bytes = (
+                    page.screenshot(type="jpeg", quality=92)
+                    if fast_jpeg
+                    else page.screenshot(type="png")
+                )
                 assert ff_proc.stdin is not None
-                ff_proc.stdin.write(png_bytes)
+                ff_proc.stdin.write(frame_bytes)
 
                 if cover_out is not None and cover_frame == frame_idx:
                     cover_out.parent.mkdir(parents=True, exist_ok=True)
-                    cover_out.write_bytes(png_bytes)
+                    cover_out.write_bytes(page.screenshot(type="png") if fast_jpeg else frame_bytes)
 
                 if (idx + 1) % report_every == 0 or idx + 1 == shard_count:
                     pct = int((idx + 1) * 100 / shard_count)
@@ -169,6 +175,7 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=1, help="Parallel Chromium render workers (default: 1)")
     parser.add_argument("--cover", type=Path, default=None, help="Optional output PNG cover path")
     parser.add_argument("--cover-time", type=float, default=-1.0, help="Timestamp (s) for cover capture (default: 40%% mark)")
+    parser.add_argument("--fast-jpeg", action="store_true", help="Pipe JPEG (q=92) instead of PNG for faster export")
     parser.add_argument("--draft", action="store_true", help="Fast 720p @ 24fps draft preset")
     args = parser.parse_args()
 
@@ -228,7 +235,7 @@ def main() -> int:
             if len(shards) == 1:
                 w, s, e, shard_mp4 = shards[0]
                 render_shard(
-                    w, s, e, total_frames, url, width, height, fps, args.draft, shard_mp4,
+                    w, s, e, total_frames, url, width, height, fps, args.draft, args.fast_jpeg, shard_mp4,
                     cover_frame=cover_frame, cover_out=args.cover,
                 )
                 video_only = shard_mp4
@@ -237,7 +244,7 @@ def main() -> int:
                     futures = [
                         pool.submit(
                             render_shard,
-                            w, s, e, total_frames, url, width, height, fps, args.draft, shard_mp4,
+                            w, s, e, total_frames, url, width, height, fps, args.draft, args.fast_jpeg, shard_mp4,
                             cover_frame=cover_frame if (cover_frame is not None and s <= cover_frame < e) else None,
                             cover_out=args.cover if (cover_frame is not None and s <= cover_frame < e) else None,
                         )
