@@ -424,3 +424,16 @@ panelLeftContent.setAttribute('transform', `translate(${lerp(-900, 0, slideL).to
 <path id="sparkle-star" d="M0,-24 Q4,-4 24,0 Q4,4 0,24 Q-4,4 -24,0 Q-4,-4 0,-24 Z" fill="#fde047" stroke="#2b2d42" stroke-width="3" stroke-linejoin="round" />
 ```
 Animate scale with `0.6 + 0.7 * high + 0.4 * Math.sin(t * 5 + phase)` for bubbly sparkle pops.
+
+---
+
+## 15. Data Bar Race & Score Counter (Tech/Data Battle Shorts)
+Great for Douyin-style "Model/Product PK" and data-storytelling videos:
+```js
+function updateDataBar(barRect, labelEl, x0, maxW, value, targetVal, t, start, dur = 0.8) {
+  const p = easeInOutCubic(sceneProgress(t, start, start + dur));
+  const cur = lerp(0, value, p);
+  barRect.setAttribute('width', (maxW * (cur / targetVal)).toFixed(1));
+  labelEl.textContent = Math.round(cur).toLocaleString();
+}
+```
