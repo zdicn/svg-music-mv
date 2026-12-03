@@ -87,7 +87,7 @@ This produces `audio_analysis.json` containing:
 3. **Technical Implementation & Shot-by-Shot Script** (fast MV pacing—typically **10–18+ shots** for a 3-min upbeat track, **6–10+ shots** for ballads): Specify **Time & Section**, **Lyric/Mood Beat**, **Scene & Camera Framing** (Shot Size `WS/MS/CU`, Angle/POV `Eye-Level/Low/High/POV/Dutch`, Camera Move `Push-In/Pull-Back/Tracking` or `Diagonal Split-Panel` / `Kinetic Lyric Card`), **Transition** (Whip-Pan / Diagonal Color-Bar Wipe / `<clipPath>` Iris Wipe / Match Cut), and **Audio Mapping** (how `kick_beats`, `snare_beats`, `mid`, and `high` drive elements, plus the **0.5s pre-drop breath**).
 4. **Confirm with the User**: Ask the user if the script matches their vision (and if they want to upload any character images or adjust scenes) before generating `mv.html`—unless they explicitly asked you to skip confirmation and generate directly.
 
-### Step 4: Build the Interactive SVG MV (`mv.html`)
+### Step 4: Build, Validate & Preview the Interactive SVG MV (`mv.html`)
 1. Copy or adapt [templates/mv_player.html](templates/mv_player.html) into the user's output folder (e.g., `<work_dir>/mv.html`), alongside a relative or local reference to the audio file.
 2. Consult [references/svg_fx_cookbook.md](references/svg_fx_cookbook.md) for reusable `<defs>` (analog `#film-grain`, `#ink-wash`, glow filters, `#halftone` patterns, cinema letterbox, stroke-draw animations, deterministic particles).
 3. Embed the `audio_analysis.json` data and implement `window.renderFrame(t)`:
@@ -97,6 +97,12 @@ This produces `audio_analysis.json` containing:
    - Use `sceneProgress(t, start, end)` and `sceneOpacity(t, start, end, fade)` to choreograph the 4-Act story progression.
    - If lyrics are available, render synchronized kinetic typography with entrance/exit animations.
    - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling (or `0 0 1080 1920` / `0 0 1080 1080` when targeting `9:16` / `1:1`, shifting the visual center accordingly).
+4. Run the smoke-test validator before handing off to the user:
+   ```bash
+   python scripts/validate_mv.py "<work_dir>/mv.html" --duration <duration_sec>
+   ```
+5. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
+6. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
 
 ### SVG Engineering Guardrails (Avoid Common Pitfalls)
 Follow these rules strictly so both browser preview and Playwright MP4 export stay fast, crisp, and glitch-free:
@@ -106,7 +112,7 @@ Follow these rules strictly so both browser preview and Playwright MP4 export st
 4. **10% Background Bleed**: Because `#camera-rig` pans and zooms, size background `<rect>` and terrain paths with at least 10% bleed (e.g., `x="-150" y="-150" width="2220" height="1380"`) so edges never expose blank bars.
 5. **Reliable Fonts**: Prefer clean local/system font stacks (e.g., `"PingFang SC", "Microsoft YaHei", "Noto Serif SC", sans-serif`) rather than slow external font CDNs that delay `networkidle`.
 6. **Always Scale Around Element Center**: SVG `scale(s)` scales around `(0, 0)` (top-left), causing off-center graphics to fly diagonally. Always use `translate(cx cy) scale(s) translate(-cx -cy)` or draw the sub-motif centered at `(0, 0)` inside a positioned `<g>`.
-7. **Safe Layout Zones (Zero Text/Art Overlap)**: On `1920×1080`, keep `y < 250` for titles/HUD, `y = 260–840` as the **pure visual stage** (never place redundant floating captions on top of hero illustrations), and `y > 850` for subtitles/caption cards.
+7. **Safe Layout Zones (Zero Text/Art Overlap)**: On `1920×1080` (scale proportionally for `9:16` / `1:1`), keep `y < 250` for HUD/headers, `y = 260–840` for visual storytelling (never overlap redundant descriptive captions on top of foreground illustrations—full-screen Title Cards and Kinetic Typography shots are the intentional exceptions), and `y > 850` for subtitles/caption cards above the floating play bar.
 8. **Reuse Props Locally, Never Stay in One Scene**: Reuse a prop only across consecutive steps of the *same* local action (e.g., frying in a pan). **NEVER keep an entire 2–4 minute MV in a single static location/angle.**
 9. **MV Cut Rhythm (No "Animated PPT")**:
    - **Energetic / Upbeat tracks** (`BPM >= 110`, `punchy-drums`, or `bright-crisp`): Music MVs cut fast! Use **6–10s** shots in verses, accelerating to **2–5s rapid montage cuts** (1–2 bars / 4–8 beats) in choruses and drops—at least **10–18+ dynamic cuts** across a 3-minute song using Whip-Pans, Diagonal Color-Bar Wipes, `<clipPath>` splits, and Edge Peek-Ins.
@@ -122,12 +128,6 @@ When intricate anime characters or complex illustrations exceed hand-coded SVG, 
 - **OmniSVG** (`https://github.com/OmniSVG/OmniSVG`): Text/Image-to-SVG and character-reference illustration generation.
 - **StarVector** (`https://github.com/joanrod/star-vector`): Clean code-level image-to-SVG vectorization for icons, logos, and diagrams.
 - **SVGDreamer / SVGDreamer++** (`https://github.com/ximinng/SVGDreamer`, `https://github.com/ximinng/SVGDreamerV2`): Diffusion-guided artistic SVG synthesis.
-4. Run the smoke-test validator before handing off to the user:
-   ```bash
-   python scripts/validate_mv.py "<work_dir>/mv.html" --duration <duration_sec>
-   ```
-5. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
-6. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
 
 ### Step 5: Export to MP4 (After User Approval)
 Once the user is satisfied, verify `playwright` and `ffmpeg` are ready (from `check_env.py`), then run:
@@ -141,6 +141,6 @@ Once the user is satisfied, verify `playwright` and `ffmpeg` are ready (from `ch
   python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_final.mp4" --aspect 16:9 --workers 4 --cover "<work_dir>/cover.png"
   ```
 
-For complete aesthetic benchmarks, inspect [examples/eastern_ink_mv.html](examples/eastern_ink_mv.html) and [examples/cyber_neon_mv.html](examples/cyber_neon_mv.html).
+For complete aesthetic benchmarks, inspect [examples/eastern_ink_mv.html](examples/eastern_ink_mv.html), [examples/cyber_neon_mv.html](examples/cyber_neon_mv.html), and [examples/tech_explainer_mv.html](examples/tech_explainer_mv.html).
 
 Report the output file path, resolution, duration, and file size to the user.
