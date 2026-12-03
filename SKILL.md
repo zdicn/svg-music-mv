@@ -80,12 +80,16 @@ This produces `audio_analysis.json` containing:
 - `high`: normalized `[0..1]` high-frequency energy (`>=2200 Hz`, hi-hats/air)
 - `sections`: suggested structural segments (`intro`, `verse_mid`, `chorus_high`, `outro` hints)
 
-### Step 3: Design the Narrative Arc & Storyboard
-Before writing the full MV code, design a **4-Act Visual Narrative (起·承·转·合)** following [references/narrative_guide.md](references/narrative_guide.md):
-1. **Protagonist Motif & Metamorphosis**: Define a persistent visual subject that evolves from Act I to Act IV rather than disconnected abstract loops.
-2. **Visual Style**: Pick or blend from the 15 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome, Rock/Punk Zine, Jazz Noir, Orchestral Sacred Light, Shoegaze Dream Pop, Knowledge Explainer & Tech Tutorial, Kawaii Pop & Anime Split-Panel).
-3. **Aesthetic Discipline**: Follow the **3-Layer Depth Architecture** (Atmosphere -> Story & Form -> Texture & Framing) and **70/20/10 Color Ratio** to avoid generic visuals.
-4. **4-Act Scene & Beat Mapping**: Map the user's imagery/metaphors onto `audio_analysis.json` timestamps, including a **0.5s pre-drop breath** before the chorus climax.
+### Step 3: Write & Confirm the MV Script (`storyboard.md`) BEFORE Coding
+**Do NOT jump straight into writing `mv.html`.** First, write a concrete, timestamped **MV Screenplay / Shot List** (save as `<work_dir>/storyboard.md` and present a concise summary to the user) so you prove you understood the music and plan every scene before coding:
+1. **Song Understanding & Theme**: Summarize the song's story, emotional arc, and **Protagonist Motif & Metamorphosis** (following [references/narrative_guide.md](references/narrative_guide.md)).
+2. **Visual Style & Palette**: Pick or blend from the 15 archetypes in [references/visual_styles.md](references/visual_styles.md) using the **70/20/10 Color Ratio** and **3-Layer Depth Architecture**.
+3. **Shot-by-Shot Script Table** (6–10+ shots for upbeat tracks, 4–6+ for ballads): For every 8–20s segment, specify:
+   - **Time & Section** (e.g., `0:00–0:14 Intro`, `0:55–1:12 Chorus 1`)
+   - **Lyric / Emotional Beat** (what the music is saying here)
+   - **Scene & Camera Framing** (distinct location + Wide / Medium / Close-up / Diagonal Split-Panel / Kinetic Lyric Card)
+   - **Transition & Beat Sync** (Whip-Pan / `<clipPath>` Iris Wipe / Flash Cut on `downbeats`, plus the **0.5s pre-drop breath** before the climax)
+4. **Confirm with the User**: Ask the user if the script matches their vision (and if they want to upload any character images or adjust scenes) before generating `mv.html`—unless they explicitly asked you to skip confirmation and generate directly.
 
 ### Step 4: Build the Interactive SVG MV (`mv.html`)
 1. Copy or adapt [templates/mv_player.html](templates/mv_player.html) into the user's output folder (e.g., `<work_dir>/mv.html`), alongside a relative or local reference to the audio file.
