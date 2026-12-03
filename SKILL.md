@@ -82,13 +82,9 @@ This produces `audio_analysis.json` containing:
 
 ### Step 3: Write & Confirm the MV Script (`storyboard.md`) BEFORE Coding
 **Do NOT jump straight into writing `mv.html`.** First, write a concrete, timestamped **MV Screenplay / Shot List** (save as `<work_dir>/storyboard.md` and present a concise summary to the user) so you prove you understood the music and plan every scene before coding:
-1. **Song Understanding & Theme**: Summarize the song's story, emotional arc, and **Protagonist Motif & Metamorphosis** (following [references/narrative_guide.md](references/narrative_guide.md)).
-2. **Visual Style & Palette**: Pick or blend from the 15 archetypes in [references/visual_styles.md](references/visual_styles.md) using the **70/20/10 Color Ratio** and **3-Layer Depth Architecture**.
-3. **Shot-by-Shot Script Table** (6–10+ shots for upbeat tracks, 4–6+ for ballads): For every 8–20s segment, specify:
-   - **Time & Section** (e.g., `0:00–0:14 Intro`, `0:55–1:12 Chorus 1`)
-   - **Lyric / Emotional Beat** (what the music is saying here)
-   - **Scene & Camera Framing** (distinct location + Wide / Medium / Close-up / Diagonal Split-Panel / Kinetic Lyric Card)
-   - **Transition & Beat Sync** (Whip-Pan / `<clipPath>` Iris Wipe / Flash Cut on `downbeats`, plus the **0.5s pre-drop breath** before the climax)
+1. **Song Understanding & Story Pitch**: Summarize the song's emotion/lyrics, what **concrete story or everyday-life metaphor** best expresses its atmosphere, and the **Protagonist Motif & Metamorphosis** (following [references/narrative_guide.md](references/narrative_guide.md)).
+2. **Asset & Material Plan**: Explicitly list what visual assets will be used—which props/scenes are hand-coded SVG (with cel-shading & weather), whether `<canvas>` particles or external/user-uploaded character images (`<image>`) are needed, and the **Visual Style & 70/20/10 Palette** from [references/visual_styles.md](references/visual_styles.md).
+3. **Technical Implementation & Shot-by-Shot Script** (6–10+ shots for upbeat tracks, 4–6+ for ballads): Specify how each 8–20s segment is implemented—**Time & Section**, **Lyric/Mood Beat**, **Scene & Camera Framing** (Wide / Close-up / Diagonal Split-Panel / Kinetic Lyric Card), **Transition** (Whip-Pan / `<clipPath>` Iris Wipe / Flash Cut on `downbeats`), and **Audio Mapping** (how `kick_beats`, `snare_beats`, `mid`, and `high` drive elements, plus the **0.5s pre-drop breath**).
 4. **Confirm with the User**: Ask the user if the script matches their vision (and if they want to upload any character images or adjust scenes) before generating `mv.html`—unless they explicitly asked you to skip confirmation and generate directly.
 
 ### Step 4: Build the Interactive SVG MV (`mv.html`)
