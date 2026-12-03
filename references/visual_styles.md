@@ -20,7 +20,7 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 
 ---
 
-## 14 Genre-Covering Visual Archetypes
+## 15 Genre-Covering Visual Archetypes
 
 ### 1. Poetic Silhouette (诗意剪影绘本)
 - **Genres**: Folk, Ballad, Acoustic, Indie Folk, Healing
@@ -105,3 +105,9 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 - **Palette**: Deep slate (`#0f172a`), crisp card (`#1e293b`), highlight cyan (`#38bdf8`), punchline amber (`#fbbf24`), warning coral (`#fb7185`)
 - **Motifs**: Progressive node-link diagrams (replacing static mind maps), data-flow packets moving along curved paths, side-by-side comparison cards, witty callout badges / stamp pop-ups (`"重点!"`, `"别踩坑"`).
 - **Motion**: Progressive `stroke-dashoffset` line growth synced to `.srt` voiceover timestamps, **Focus Dimming** (dimming inactive nodes to `0.18` opacity), snappy `easeOutBack` punchline pop-ups.
+
+### 15. Kawaii Pop & Anime Split-Panel (萌系马卡龙与二次元分镜切分)
+- **Genres**: J-Pop, Vocaloid, Kawaii Future Bass, Anime OP/ED, Cute Vlog/Bilibili Shorts
+- **Palette**: Milky cream (`#fff9fb`), strawberry pink (`#ff758f`), mint cyan (`#72efdd`), lemon pop (`#fde047`), thick cartoon ink (`#2b2d42`)
+- **Motifs**: Diagonal manga/anime split-screen panels (`<clipPath>` polygons with crisp `stroke-width="8"` borders), thick rounded outlines (`stroke-linejoin="round"`), 4-point star sparkles (`✦`), bouncing hearts/ribbons/cat-ear silhouettes, pastel halftone dots.
+- **Motion**: Q-bounce `applyBounce` squash-and-stretch on `kick_beats`, snappy diagonal panel slide-ins on `snare_beats`, twinkling sparkle scale pops on `high`.

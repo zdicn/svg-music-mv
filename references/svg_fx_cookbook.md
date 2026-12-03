@@ -399,3 +399,28 @@ cardGroup.setAttribute('transform', `translate(960 540) scale(${sx.toFixed(3)}, 
 
 ### E. Radial Speed Lines (高能爆发速度线)
 Create 36 radial `<line>` elements around `(960, 540)` at startup (inner radius `380..520` to outer `1200`), then toggle opacity & length jitter with `beatEnvelope(t)` or `high` during chorus/punchline moments.
+
+---
+
+## 14. Anime Diagonal Split-Panel & Kawaii Sparkles
+
+### A. Diagonal Comic / Anime Split-Screen (`<clipPath>` Polygons)
+Divide the frame into dynamic angled panels that slide in on `snare_beats`:
+```xml
+<clipPath id="panel-left"><polygon points="0,0 1080,0 840,1080 0,1080" /></clipPath>
+<clipPath id="panel-right"><polygon points="1100,0 1920,0 1920,1080 860,1080" /></clipPath>
+<g clip-path="url(#panel-left)"><g id="panel-left-content">...</g></g>
+<g clip-path="url(#panel-right)"><g id="panel-right-content">...</g></g>
+<line x1="1090" y1="-20" x2="850" y2="1100" stroke="#2b2d42" stroke-width="12" />
+```
+```js
+const slideL = easeOutBack(sceneProgress(t, cutTime, cutTime + 0.35));
+panelLeftContent.setAttribute('transform', `translate(${lerp(-900, 0, slideL).toFixed(1)}, 0)`);
+```
+
+### B. Kawaii 4-Point Sparkle (`✦`) Twinkle
+```xml
+<!-- Reusable 4-point star centered at (0,0) -->
+<path id="sparkle-star" d="M0,-24 Q4,-4 24,0 Q4,4 0,24 Q-4,4 -24,0 Q-4,-4 0,-24 Z" fill="#fde047" stroke="#2b2d42" stroke-width="3" stroke-linejoin="round" />
+```
+Animate scale with `0.6 + 0.7 * high + 0.4 * Math.sin(t * 5 + phase)` for bubbly sparkle pops.
