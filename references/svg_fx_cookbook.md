@@ -437,3 +437,33 @@ function updateDataBar(barRect, labelEl, x0, maxW, value, targetVal, t, start, d
   labelEl.textContent = Math.round(cur).toLocaleString();
 }
 ```
+
+---
+
+## 16. UI Storytelling, Caution Tape & User Character Images
+
+### A. Universal High-Contrast Subtitles (`paint-order: stroke`)
+Readable over both bright grid paper and dark neon scenes:
+```xml
+<text id="lyric-text" x="960" y="960" text-anchor="middle" font-size="44" font-weight="800"
+      fill="#ffffff" stroke="#1e1b4b" stroke-width="10" stroke-linejoin="round" style="paint-order: stroke;"></text>
+```
+
+### B. Hazard / Caution Tape Framing (`<pattern>`)
+```xml
+<pattern id="hazard-stripe" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="20" height="40" fill="#facc15" />
+  <rect x="20" width="20" height="40" fill="#18181b" />
+</pattern>
+<!-- Place angled bar: <g transform="rotate(-3 960 90)"><rect x="-100" y="60" width="2120" height="56" fill="url(#hazard-stripe)"/></g> -->
+```
+
+### C. Compositing User-Uploaded Character Images (`<image>`) & Polaroid Frame
+Embed user-provided character art (PNG/JPG) into SVG scenes so it inherits camera motion, bounce, and Polaroid/clipPath framing:
+```xml
+<g id="polaroid-1" transform="translate(520 500) rotate(-6)">
+  <rect x="-170" y="-200" width="340" height="410" rx="8" fill="#ffffff" filter="url(#soft-shadow)" />
+  <image href="char_a.png" x="-150" y="-180" width="300" height="300" preserveAspectRatio="xMidYMid slice" />
+  <text x="0" y="175" text-anchor="middle" font-size="26" font-weight="800" fill="#18181b">WHO'S NEXT?</text>
+</g>
+```

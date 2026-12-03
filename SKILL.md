@@ -37,9 +37,10 @@ one-click deterministic MP4 export.
 
 ### Step 1: Collect Inputs & Check Environment
 Ensure you have:
-- **Audio file** (`.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`)
+- **Audio file** (`.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg` — e.g., Suno tracks, original songs, or voiceovers)
 - **User's inspiration / interpretation** (story, mood, color vibe, visual metaphors, key imagery)
-- **Lyrics** (optional, with or without timestamps; if omitted, focus on instrumental/visual storytelling)
+- **Optional visual assets** (user-uploaded character PNG/JPG/SVG illustrations to composite into SVG scenes via `<image>`)
+- **Lyrics / Subtitles** (optional `.lrc`, `.srt`, `.vtt`, or plain text)
 
 Run the environment check to see what tools are available:
 ```bash
