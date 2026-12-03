@@ -43,3 +43,23 @@ const p2 = sceneProgress(t, 22, 58); // 0 -> 1 across Act II
 // e.g. protagonist travels from x=280 to x=960 during Act II:
 const boatX = lerp(280, 960, easeInOutCubic(p2));
 ```
+
+---
+
+## 4. Emotional Resonance Playbook ("这不就是我的生活吗")
+
+Exploding particles impress for 3 seconds; **recognition of one's own life** stays forever. When interpreting a user's song, prefer intimate, lived-in metaphors over generic spectacle:
+
+1. **Everyday Life Anchors (生活切片隐喻)**:
+   Translate abstract emotions into quiet, universally recognized moments:
+   - *Loneliness / Late-night grind*: A single warm desk lamp (`#f59e0b`) in a dark apartment window among dozens of dark grids; a late-night subway window reflecting a lone silhouette over passing city lights.
+   - *Missing someone / Distance*: Two streetlights casting shadows that almost touch; a blinking cursor or an uncrossed crosswalk; rain streaks sliding down glass.
+   - *Letting go / Time passing*: A `stroke-dashoffset` path gently erasing behind the traveler; dust motes settling in a quiet morning sunbeam.
+2. **The Quiet Climax (听觉极繁、视觉极简的反差高潮)**:
+   At the most emotionally raw vocal peak, resist adding more particles. Instead, **strip the frame bare**—dim the background, pull elements into vast negative space, and leave the small protagonist alone with a single warm light. Auditory intensity + visual stillness creates unforgettable contrast.
+3. **Color Temperature as Memory (色温即记忆)**:
+   Use cool slate/indigo (`#0f172a`) for present reality and warm amber/sepia (`#f59e0b`) for memory. In the **Outro**, preserve one tiny warm detail from the memory on the protagonist so the viewer feels quiet acceptance.
+4. **Imperfect Human Rhythm (人味呼吸感)**:
+   Use `heartbeatPulse(t, bpm)` (`lub-dub` double-beat with a resting pause) for fragile, intimate moments instead of robotic uniform pulsing, and give lyrics a gentle `0.4s–0.8s` breath before full brightness.
+5. **State-Changed Callback (首尾呼应的微小改变)**:
+   Return to Act I's exact composition in Act IV, changing only **one poignant detail** (e.g., the dark window now has a warm light; the lone bench now catches dawn light; the storm clouds have parted).

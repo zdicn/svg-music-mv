@@ -100,6 +100,18 @@ function beatEnvelope(t, beats, { decay = 0.16, anticipation = 0.035 } = {}) {
 }
 ```
 
+### Organic Heartbeat (`heartbeatPulse` — `lub-dub`)
+For intimate, quiet, or emotional scenes where a mechanical beat feels too harsh:
+```js
+function heartbeatPulse(t, bpm = 68) {
+  const cycle = 60 / bpm;
+  const p = (t % cycle) / cycle;
+  const lub = Math.exp(-Math.pow((p - 0.08) / 0.035, 2));
+  const dub = 0.65 * Math.exp(-Math.pow((p - 0.22) / 0.04, 2));
+  return Math.min(1, lub + dub);
+}
+```
+
 ---
 
 ## 4. Deterministic Particle System (No Per-Frame Randomness)

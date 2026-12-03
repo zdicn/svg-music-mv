@@ -195,6 +195,15 @@
 
     const sceneProgress = (t, start, end) => clamp((t - start) / Math.max(0.001, end - start), 0, 1);
 
+    // Organic lub-dub heartbeat rhythm for intimate / fragile moments
+    function heartbeatPulse(t, bpm = 68) {
+      const cycle = 60 / bpm;
+      const p = (t % cycle) / cycle;
+      const lub = Math.exp(-Math.pow((p - 0.08) / 0.035, 2));
+      const dub = 0.65 * Math.exp(-Math.pow((p - 0.22) / 0.04, 2));
+      return Math.min(1, lub + dub);
+    }
+
     function applyCamera(rigEl, t, bass, energy) {
       const zoom = 1.0 + 0.03 * Math.sin(t * 0.22) + bass * 0.02;
       const panX = Math.sin(t * 0.17) * 16;
