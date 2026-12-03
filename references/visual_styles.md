@@ -1,33 +1,77 @@
-# SVG MV Visual Styles
+# SVG MV Aesthetic System & Visual Styles
 
-Choose one primary archetype (or blend two) that best fits the user's song mood and interpretation.
+## Signature Design Philosophy: Editorial Vector Cinema
+To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade MV aesthetic:
+1. **3-Layer Depth Architecture**:
+   - **Background (Atmosphere)**: Rich multi-stop sky/void gradients, celestial bodies, distant haze.
+   - **Midground (Story & Form)**: Layered silhouettes, architectural geometry, morphing ribbons, kinetic motifs.
+   - **Foreground (Texture & Framing)**: Subtle analog film grain (`#film-grain`), radial vignette, optional 2.35:1 cinema letterbox bars, and foreground parallax dust/embers.
+2. **70 / 20 / 10 Color Discipline**:
+   - 70% quiet atmospheric base (deep navy, warm paper, obsidian, or charcoal)
+   - 20% secondary tonal structure (muted indigo, slate, ochre, or dusty rose)
+   - 10% razor-sharp accent (electric coral, amber gold, acid lime, or cyan) reserved for focal points and chorus peaks.
+3. **Multi-Band Audio Choreography**:
+   - `bass` -> camera micro-impulse, horizon/sun scale, kick-drum rings
+   - `mid` -> vocal/melody ribbons, silhouette sway, lyric glow
+   - `high` -> star shimmer, rain/sparkle opacity, crisp accent flashes
+   - `beatPulse(t)` -> sharp exponential pop on detected beat onsets
+4. **Camera Motion**:
+   Never leave the `1920×1080` frame completely static. Use `#camera-rig` for slow cinematic drift, chorus zoom-in, and gentle rotational breathing.
 
-## 1. Poetic Silhouette (诗意剪影绘本)
-- **Best for**: Folk, ballad, acoustic, nostalgic, healing, storytelling songs.
-- **Palette**: Deep twilight/dusk gradients (`#0f172a` -> `#1e293b` -> `#f59e0b` horizon), warm paper-cut silhouettes (`#090d16`), soft mist layers.
-- **Key Motifs**: Layered parallax hills/waves, drifting fireflies/snow, crescent moon/sun halo, lone figure/bird/boat silhouettes, gentle `feGaussianBlur` atmospheric glow.
-- **Motion**: Slow organic sine drifts, smooth opacity crossfades, subtle breathing scale on bass.
+---
 
-## 2. Cyber Neon / Synthwave (赛博霓虹)
-- **Best for**: Electronic, synthwave, rock, hip-hop, cyberpunk, high-energy tracks.
-- **Palette**: Void black (`#05050a`), electric cyan (`#00f5d4`), magenta (`#f72585`), violet (`#7209b7`).
-- **Key Motifs**: Perspective neon grid floor, glowing sun/portal with horizontal scanline slices, sharp geometric shards, laser beams, chromatic/glow filters.
-- **Motion**: Snappy beat-locked pulses (`bass^2`), high-contrast flash frames on chorus drops, fast horizontal/radial parallax.
+## 9 Genre-Covering Visual Archetypes
 
-## 3. Minimalist Geometric (极简几何构成)
-- **Best for**: Indie, lo-fi, ambient, classical crossover, modern pop.
-- **Palette**: Bauhaus / Swiss editorial (`#f4f1ea` warm off-white or `#111111` matte charcoal, `#e63946` vermilion, `#1d3557` indigo, `#e9c46a` ochre).
-- **Key Motifs**: Clean circles, rotating arcs, intersecting lines, morphing polygons, Swiss-grid dividers, crisp `stroke-dasharray` path reveals.
-- **Motion**: Crisp `easeInOutCubic` / `easeOutBack` transitions, rhythmic symmetry, negative-space choreography.
+### 1. Poetic Silhouette (诗意剪影绘本)
+- **Genres**: Folk, Ballad, Acoustic, Indie Folk, Healing
+- **Palette**: Dusk slate (`#0b1120`), twilight indigo (`#1e293b`), warm amber horizon (`#f59e0b`), obsidian silhouettes (`#05070e`)
+- **Motifs**: 3-tier parallax hills/waves, crescent moon halo, lone traveler/boat/bird silhouettes, drifting fireflies or snow.
+- **Motion**: Slow sine-wave float, smooth crossfades, gentle breathing scale on `bass`.
 
-## 4. Kinetic Typography (动态歌词排版)
-- **Best for**: Rap, pop, vocal-driven tracks where lyrics carry the main message.
-- **Palette**: High-contrast editorial (e.g., `#0a0a0c` + `#ffffff` + single accent `#ff4d00` or `#a3e635`).
-- **Key Motifs**: Oversized background watermark words, split-screen lyric reveals, word-by-word scale/opacity pops synced to beats, subtle reactive background mesh/wave.
-- **Motion**: Sharp typographic entrances (`translateY` + `opacity` + `letter-spacing`), beat-synced emphasis on keywords.
+### 2. Cyber Neon / Synthwave (赛博霓虹)
+- **Genres**: Synthwave, Cyberpunk, Phonk, Electronic, Electro-Rock
+- **Palette**: Void (`#05050a`), electric cyan (`#00f5d4`), magenta (`#f72585`), deep violet (`#560bad`)
+- **Motifs**: Perspective neon grid floor, scanline-sliced retro sun/portal, sharp geometric shards, laser sweeps.
+- **Motion**: Snappy `beatPulse` hits, high-contrast chorus flashes, fast horizontal parallax.
 
-## 5. Cosmic Waveform (宇宙声波粒子)
-- **Best for**: Instrumental, cinematic, post-rock, EDM, space/dreamy themes.
-- **Palette**: Deep space (`#030712`), nebula indigo (`#312e81`), starlight (`#e0f2fe`), aurora teal (`#2dd4bf`).
-- **Key Motifs**: Radial circular spectrum/ring waves, concentric orbital rings, deterministic starfield with depth, glowing nebula blobs (`feGaussianBlur` with large `stdDeviation`).
-- **Motion**: Continuous orbital rotation (`t * speed`), radial expansion driven by `energy` & `bass`.
+### 3. Bauhaus & Swiss Constructivism (包豪斯与瑞士构成)
+- **Genres**: Art Pop, Jazz, Experimental, Indie, Classical Crossover
+- **Palette**: Warm archival paper (`#f3efe6`), matte ink (`#141414`), vermilion (`#e63946`), cobalt (`#1d3557`), ochre (`#e9c46a`)
+- **Motifs**: Asymmetric Swiss grid dividers, interlocking arcs, rotating semicircles, crisp `stroke-dashoffset` geometric reveals.
+- **Motion**: Snappy `easeInOutCubic` / `easeOutBack` mechanical choreography, disciplined negative space.
+
+### 4. Kinetic Editorial Typography (电影感动态歌词排版)
+- **Genres**: Hip-Hop, Rap, Pop, Spoken Word
+- **Palette**: Carbon (`#09090b`), crisp ivory (`#fafafa`), single high-voltage accent (`#ff4d00` or `#bef264`)
+- **Motifs**: Oversized translucent background watermark words, split-screen editorial rules, beat-synced keyword scale pops, minimal reactive waveform spine.
+- **Motion**: Crisp vertical slide-ins (`translateY` + `opacity`), tracking/letter-spacing expansion on `mid` vocals.
+
+### 5. Cosmic Orbital & Aurora (宇宙星轨与极光)
+- **Genres**: Post-Rock, Ambient, Cinematic OST, Trance, Space EDM
+- **Palette**: Deep space (`#020617`), nebula indigo (`#312e81`), aurora teal (`#2dd4bf`), starlight (`#e0f2fe`)
+- **Motifs**: Concentric elliptical orbits, flowing aurora curtains (`feGaussianBlur`), deterministic 3-depth starfield, radial waveform rings.
+- **Motion**: Continuous orbital rotation (`t * speed`), majestic slow zooms, luminous swells during choruses.
+
+### 6. Eastern Ink & Paper / Ukiyo-e (东方水墨与浮世绘意象)
+- **Genres**: Guofeng (古风), Lo-fi Chill, Traditional Fusion, Tea-house Ambient
+- **Palette**: Xuan paper (`#ede6d6`), sumi ink (`#1c1917`), cinnabar seal red (`#b91c1c`), misty jade (`#4d7c78`)
+- **Motifs**: Misty mountain ridges with `#ink-wash` displacement filter, red seal stamp (`印章`), drifting ink blossoms/cranes, calligraphy-style vertical lyric layout.
+- **Motion**: Unhurried organic drift, ink-bleed opacity reveals, gentle breeze sway on `mid`.
+
+### 7. Retro Risograph & Halftone (复古孔版印刷与波普)
+- **Genres**: City Pop, Funk, Disco, Indie Rock, Retro Synth
+- **Palette**: Cream (`#fbf8f1`), cobalt (`#2563eb`), coral pink (`#fb7185`), mustard (`#facc15`), halftone black (`#18181b`)
+- **Motifs**: Offset CMYK/Riso overlapping shapes (`mix-blend-mode: multiply` or screen), halftone dot patterns, vinyl record & palm/cityscape silhouettes, playful starbursts.
+- **Motion**: Bouncy groovy `beatPulse` bounce, playful offset jitter on snare/hi-hat (`high`).
+
+### 8. Liquid Chrome & Organic Morph (液态金属与有机流变)
+- **Genres**: R&B, Future Bass, Trap Soul, Hyperpop
+- **Palette**: Obsidian (`#07070c`), iridescent lavender (`#c084fc`), chrome silver (`#e2e8f0`), prism cyan (`#22d3ee`)
+- **Motifs**: Smooth multi-harmonic closed-loop blobs, metallic specular gradients, floating glassmorphic rings, fluid mercury ribbons.
+- **Motion**: Elastic sine-harmonic morphing driven by `mid` + `bass`, silky `easeInOutCubic` transitions.
+
+### 9. Brutalist Architectural & Monochrome (粗野主义建筑与单色光影)
+- **Genres**: Dark Techno, Industrial, Metal, Dramatic Score
+- **Palette**: Concrete black (`#0a0a0a`), raw ash (`#27272a`), stark white (`#f4f4f5`), emergency crimson (`#dc2626`)
+- **Motifs**: Monolithic brutalist pillars, sharp diagonal light shafts, stark architectural shadows, minimal red laser horizon.
+- **Motion**: Heavy industrial camera thuds on `bass`, strobing light-shaft opacity on `high`, austere pacing.

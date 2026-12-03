@@ -80,12 +80,18 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> di
     n = len(samples)
     energy_raw: list[float] = []
     bass_raw: list[float] = []
+    mid_raw: list[float] = []
+    high_raw: list[float] = []
 
-    # Simple 1-pole low-pass filter (~160 Hz cutoff) for bass energy proxy
-    rc = 1.0 / (2.0 * math.pi * 160.0)
+    # 1-pole crossover filters:
+    # - Bass: low-pass <= ~160 Hz
+    # - High: high-pass >= ~2200 Hz
+    # - Mid: band-pass between ~160 Hz and ~2200 Hz
     dt = 1.0 / sr
-    alpha = dt / (rc + dt)
-    lp = 0.0
+    alpha_bass = dt / ((1.0 / (2.0 * math.pi * 160.0)) + dt)
+    alpha_mid_hi = dt / ((1.0 / (2.0 * math.pi * 2200.0)) + dt)
+    lp_bass = 0.0
+    lp_2200 = 0.0
 
     for start in range(0, n, hop):
         end = min(n, start + hop)
@@ -94,16 +100,27 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> di
             break
         sum_sq = 0.0
         bass_sq = 0.0
+        mid_sq = 0.0
+        high_sq = 0.0
         for i in range(start, end):
             x = samples[i] / 32768.0
             sum_sq += x * x
-            lp = lp + alpha * (x - lp)
-            bass_sq += lp * lp
+            lp_bass = lp_bass + alpha_bass * (x - lp_bass)
+            lp_2200 = lp_2200 + alpha_mid_hi * (x - lp_2200)
+            mid_val = lp_2200 - lp_bass
+            high_val = x - lp_2200
+            bass_sq += lp_bass * lp_bass
+            mid_sq += mid_val * mid_val
+            high_sq += high_val * high_val
         energy_raw.append(math.sqrt(sum_sq / count))
         bass_raw.append(math.sqrt(bass_sq / count))
+        mid_raw.append(math.sqrt(mid_sq / count))
+        high_raw.append(math.sqrt(high_sq / count))
 
     energy = normalize_curve(energy_raw)
     bass = normalize_curve(bass_raw)
+    mid = normalize_curve(mid_raw)
+    high = normalize_curve(high_raw)
 
     # Onset / beat peak detection on combined bass + energy derivative
     beats: list[float] = []
@@ -149,6 +166,8 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> di
         "energy_step": step_sec,
         "energy": energy,
         "bass": bass,
+        "mid": mid,
+        "high": high,
         "beats": beats,
         "estimated_bpm": estimated_bpm,
     }

@@ -89,23 +89,34 @@
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <filter id="film-grain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise" />
+          <feColorMatrix type="saturate" values="0" in="noise" result="gray" />
+          <feComponentTransfer in="gray" result="faint">
+            <feFuncA type="linear" slope="0.05" />
+          </feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="faint" mode="overlay" />
+        </filter>
         <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
           <stop offset="55%" stop-color="#000000" stop-opacity="0" />
           <stop offset="100%" stop-color="#000000" stop-opacity="0.65" />
         </radialGradient>
       </defs>
 
-      <!-- Background -->
-      <rect width="1920" height="1080" fill="url(#bg-grad)" />
+      <!-- Camera Rig wraps all visual scenes -->
+      <g id="camera-rig">
+        <!-- Background -->
+        <rect width="1920" height="1080" fill="url(#bg-grad)" />
 
-      <!-- Scene Container (Replace/Expand with your MV scenes) -->
-      <g id="scene-main">
-        <circle id="core-halo" cx="960" cy="500" r="180" fill="none" stroke="#38bdf8" stroke-width="4" filter="url(#glow-soft)" opacity="0.8" />
-        <path id="wave-ring" d="" fill="none" stroke="#a855f7" stroke-width="3" filter="url(#glow-soft)" />
-        <text id="lyric-text" x="960" y="920" text-anchor="middle" fill="#f8fafc" font-size="44" font-weight="600" letter-spacing="2"></text>
+        <!-- Scene Container (Replace/Expand with your MV scenes) -->
+        <g id="scene-main">
+          <circle id="core-halo" cx="960" cy="500" r="180" fill="none" stroke="#38bdf8" stroke-width="4" filter="url(#glow-soft)" opacity="0.8" />
+          <path id="wave-ring" d="" fill="none" stroke="#a855f7" stroke-width="3" filter="url(#glow-soft)" />
+        </g>
       </g>
 
-      <!-- Vignette -->
+      <!-- Foreground Lyrics & Framing -->
+      <text id="lyric-text" x="960" y="930" text-anchor="middle" fill="#f8fafc" font-size="42" font-weight="600" letter-spacing="3"></text>
       <rect width="1920" height="1080" fill="url(#vignette)" pointer-events="none" />
     </svg>
   </div>
@@ -126,6 +137,8 @@
       energy_step: 0.1,
       energy: [0.2, 0.4, 0.7, 0.5],
       bass: [0.1, 0.5, 0.8, 0.3],
+      mid: [0.2, 0.6, 0.6, 0.4],
+      high: [0.1, 0.3, 0.7, 0.2],
       beats: [0.5, 1.0, 1.5, 2.0]
     };
 
@@ -150,6 +163,29 @@
       return lerp(curve[i0], curve[i1], idxF - i0);
     }
 
+    function beatPulse(t, beats = ANALYSIS.beats, decay = 0.22) {
+      let peak = 0;
+      for (let i = 0; i < beats.length; i++) {
+        const dt = t - beats[i];
+        if (dt >= 0 && dt < decay * 3) {
+          const val = Math.exp(-dt / decay);
+          if (val > peak) peak = val;
+        }
+      }
+      return peak;
+    }
+
+    function applyCamera(rigEl, t, bass, energy) {
+      const zoom = 1.0 + 0.03 * Math.sin(t * 0.22) + bass * 0.02;
+      const panX = Math.sin(t * 0.17) * 16;
+      const panY = Math.cos(t * 0.13) * 10;
+      const tilt = Math.sin(t * 0.11) * 0.5;
+      rigEl.setAttribute(
+        'transform',
+        `translate(960 540) rotate(${tilt.toFixed(3)}) scale(${zoom.toFixed(4)}) translate(${(-960 + panX).toFixed(2)} ${(-540 + panY).toFixed(2)})`
+      );
+    }
+
     function sceneOpacity(t, start, end, fade = 1.0) {
       if (t < start - fade || t > end + fade) return 0;
       return Math.min(clamp((t - (start - fade)) / fade, 0, 1), clamp((end + fade - t) / fade, 0, 1));
@@ -163,6 +199,7 @@
     }
 
     // --- Core Deterministic Renderer ---
+    const cameraRig = document.getElementById('camera-rig');
     const coreHalo = document.getElementById('core-halo');
     const waveRing = document.getElementById('wave-ring');
     const lyricText = document.getElementById('lyric-text');
@@ -170,17 +207,22 @@
     window.renderFrame = function renderFrame(t) {
       const energy = sampleCurve(ANALYSIS.energy, t);
       const bass = sampleCurve(ANALYSIS.bass, t);
+      const mid = sampleCurve(ANALYSIS.mid, t);
+      const high = sampleCurve(ANALYSIS.high, t);
+      const pulse = beatPulse(t);
+
+      applyCamera(cameraRig, t, bass, energy);
 
       // Pulse halo
-      coreHalo.setAttribute('r', (160 + bass * 55).toFixed(1));
+      coreHalo.setAttribute('r', (160 + bass * 48 + pulse * 18).toFixed(1));
       coreHalo.setAttribute('opacity', (0.45 + energy * 0.55).toFixed(2));
 
-      // Audio-reactive wave ring
+      // Audio-reactive wave ring (mid + high harmonics)
       const points = 64;
       let d = '';
       for (let i = 0; i <= points; i++) {
         const ang = (i / points) * Math.PI * 2;
-        const w = Math.sin(ang * 5 + t * 2.4) * (10 + energy * 40) + Math.cos(ang * 9 - t * 3.5) * (6 + bass * 30);
+        const w = Math.sin(ang * 5 + t * 2.4) * (10 + mid * 40) + Math.cos(ang * 9 - t * 3.5) * (6 + high * 26);
         const r = 210 + bass * 35 + w;
         const x = 960 + Math.cos(ang) * r;
         const y = 500 + Math.sin(ang) * r;

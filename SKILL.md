@@ -60,20 +60,23 @@ This produces `audio_analysis.json` containing:
 - `beats`: list of beat/onset timestamps (seconds)
 - `energy_step`: sampling interval (default `0.1`s)
 - `energy`: normalized `[0..1]` overall energy array
-- `bass`: normalized `[0..1]` low-frequency energy array (great for kick-drum pulses)
-- `sections`: suggested structural segments (`intro`, `verse`, `chorus`, `bridge`, `outro` hints)
+- `bass`: normalized `[0..1]` low-frequency energy (`<=160 Hz`, kick/sub-bass)
+- `mid`: normalized `[0..1]` mid-frequency energy (`160–2200 Hz`, vocals/melody)
+- `high`: normalized `[0..1]` high-frequency energy (`>=2200 Hz`, hi-hats/air)
+- `sections`: suggested structural segments (`intro`, `verse_mid`, `chorus_high`, `outro` hints)
 
 ### Step 3: Propose a Visual Storyboard
 Before writing the full MV code, briefly present a **Storyboard** to the user (or proceed directly if they asked for a full draft):
-1. **Visual Style**: Pick or blend from [references/visual_styles.md](references/visual_styles.md) (e.g., Cyber Neon, Poetic Silhouette, Minimalist Geometric, Kinetic Typography, Cosmic Waveform).
-2. **Color Palette**: 1 background gradient + 2–3 accent colors matching the song's emotion.
+1. **Visual Style**: Pick or blend from the 9 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome).
+2. **Aesthetic Discipline**: Follow the **3-Layer Depth Architecture** (Atmosphere -> Story & Form -> Texture & Framing) and **70/20/10 Color Ratio** to avoid generic visuals.
 3. **Scene Breakdown**: Map the user's imagery/metaphors onto the timestamps from `audio_analysis.json` (e.g., `0:00–0:24` calm intro, `0:24–0:58` rising verse, `0:58–1:32` explosive chorus).
 
 ### Step 4: Build the Interactive SVG MV (`mv.html`)
 1. Copy or adapt [templates/mv_player.html](templates/mv_player.html) into the user's output folder (e.g., `<work_dir>/mv.html`), alongside a relative or local reference to the audio file.
-2. Consult [references/svg_fx_cookbook.md](references/svg_fx_cookbook.md) for reusable `<defs>` (glow filters, linear/radial gradients, clipPaths, stroke-draw animations, particle helpers, smooth scene crossfades).
-3. Embed the `audio_analysis.json` data (or load it) and implement `window.renderFrame(t)`:
-   - Use `sampleCurve(ANALYSIS.energy, t)` and `sampleCurve(ANALYSIS.bass, t)` to make lights, waveforms, scales, and particles breathe with the music.
+2. Consult [references/svg_fx_cookbook.md](references/svg_fx_cookbook.md) for reusable `<defs>` (analog `#film-grain`, `#ink-wash`, glow filters, `#halftone` patterns, cinema letterbox, stroke-draw animations, deterministic particles).
+3. Embed the `audio_analysis.json` data and implement `window.renderFrame(t)`:
+   - Drive `#camera-rig` with `applyCamera(cameraRig, t, bass, energy)` for subtle cinematic motion.
+   - Map `bass`, `mid`, `high`, and `beatPulse(t)` to distinct visual layers (never animate everything with a single value).
    - Use `lerp`, `clamp`, and easing helpers for smooth scene transitions.
    - If lyrics are available, render synchronized kinetic typography with entrance/exit animations.
    - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling.
