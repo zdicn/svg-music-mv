@@ -109,6 +109,12 @@ Follow these rules strictly so both browser preview and Playwright MP4 export st
 - **Reduce Analysis Size**: Use `--step 0.05` or `0.1` in `analyze_audio.py` to keep embedded JSON lightweight.
 - **Lower FPS for Explainers**: Use `--fps 24` or `--fps 15` in `export_mp4.py` for diagram/tutorial videos to cut render time in half.
 - **Split by Chapters**: Render 3–5 minute chapters as separate HTML/MP4 files (with chapter title cards every 2–4 minutes), then merge losslessly with `ffmpeg -f concat -safe 0 -i chapters.txt -c copy final.mp4`.
+
+### External SVG Asset & Model References (Optional)
+When intricate anime characters or complex illustrations exceed hand-coded SVG, composite user-uploaded/AI-generated transparent PNGs via `<image>`, or reference specialized open-source SVG generation models to produce clean vector `<g>`/`<path>` assets for `renderFrame(t)`:
+- **OmniSVG** (`https://github.com/OmniSVG/OmniSVG`): Text/Image-to-SVG and character-reference illustration generation.
+- **StarVector** (`https://github.com/joanrod/star-vector`): Clean code-level image-to-SVG vectorization for icons, logos, and diagrams.
+- **SVGDreamer / SVGDreamer++** (`https://github.com/ximinng/SVGDreamer`, `https://github.com/ximinng/SVGDreamerV2`): Diffusion-guided artistic SVG synthesis.
 4. Run the smoke-test validator before handing off to the user:
    ```bash
    python scripts/validate_mv.py "<work_dir>/mv.html" --duration <duration_sec>
