@@ -20,7 +20,7 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 
 ---
 
-## 9 Genre-Covering Visual Archetypes
+## 13 Genre-Covering Visual Archetypes
 
 ### 1. Poetic Silhouette (诗意剪影绘本)
 - **Genres**: Folk, Ballad, Acoustic, Indie Folk, Healing
@@ -75,3 +75,27 @@ To avoid generic "AI glowing circles" and achieve a distinctive, gallery-grade M
 - **Palette**: Concrete black (`#0a0a0a`), raw ash (`#27272a`), stark white (`#f4f4f5`), emergency crimson (`#dc2626`)
 - **Motifs**: Monolithic brutalist pillars, sharp diagonal light shafts, stark architectural shadows, minimal red laser horizon.
 - **Motion**: Heavy industrial camera thuds on `bass`, strobing light-shaft opacity on `high`, austere pacing.
+
+### 10. Rock / Punk Zine (摇滚与朋克地下拼贴)
+- **Genres**: Rock, Punk, Grunge, Alternative, Pop-Punk
+- **Palette**: Torn zine paper (`#f4f4f0`), charcoal ink (`#111111`), rebel crimson (`#dc2626`), tape yellow (`#facc15`)
+- **Motifs**: Jagged torn-paper edges, thick hand-inked borders, electric guitar distortion waveforms, tilted sticker-block lyrics, RGB chromatic split ghosts.
+- **Motion**: Raw `snare_beats` RGB split snaps, high-frequency `high` jagged distortion, aggressive camera punch on `kick_beats`.
+
+### 11. Jazz Noir & Brass (爵士蓝调与午夜铜管)
+- **Genres**: Jazz, Blues, Neo-Soul, Lounge
+- **Palette**: Midnight navy (`#0f172a`), burgundy (`#4c0519`), warm brass gold (`#d97706`), smoky ivory (`#e7e5e4`)
+- **Motifs**: Diagonal spotlight cones, rising translucent smoke ribbons, vinyl record grooves, syncopated piano-key geometry.
+- **Motion**: Smooth swing-weighted easing, lazy drifting smoke on `mid`, warm brass-glow swells on horn/vocal peaks.
+
+### 12. Orchestral & Sacred Light (古典交响与圣光弦乐)
+- **Genres**: Classical, Orchestral, Epic OST, Choir
+- **Palette**: Marble obsidian (`#18181b`), ivory (`#fafaf9`), matte gold leaf (`#d4af37`), cathedral slate (`#3f3f46`)
+- **Motifs**: Symmetrical neoclassical arches, concentric celestial dials, 12 parallel resonant strings, sweeping Tyndall light beams.
+- **Motion**: Grand slow camera pulls, harmonic string vibrations driven by `mid`, majestic golden radiance swells on `energy`.
+
+### 13. Shoegaze & Dream Pop (盯鞋迷幻与失焦梦境)
+- **Genres**: Shoegaze, Dream Pop, Chillwave, Ethereal Indie
+- **Palette**: Haze violet (`#2e1065`), faded sakura (`#f472b6`), ice mist (`#7dd3fc`), soft dusk (`#1e1b4b`)
+- **Motifs**: Overlapping `radialGradient` bokeh orbs, slow double-exposure silhouette ghosts, drifting dreamy horizon haze.
+- **Motion**: Weightless float, gentle phase-shifted double-exposure drift, soft breathing opacity on `energy`.

@@ -162,3 +162,46 @@ function setPathProgress(pathEl, totalLen, progress) {
   pathEl.style.strokeDashoffset = (totalLen * (1 - p)).toFixed(1);
 }
 ```
+
+---
+
+## 7. Rock & Punk: RGB Chromatic Split & Distortion Wave
+Use `<use href="#hero-motif">` for zero-duplication RGB split on `snare_beats` hits:
+```xml
+<g id="hero-split-r" opacity="0"><use href="#hero-motif" fill="#ef4444" /></g>
+<g id="hero-split-c" opacity="0"><use href="#hero-motif" fill="#06b6d4" /></g>
+```
+```js
+const snareHit = Math.max(0, beatEnvelope(t, ANALYSIS.snare_beats, { decay: 0.1, anticipation: 0 }));
+const offset = (snareHit * 14).toFixed(1);
+splitR.setAttribute('transform', `translate(-${offset}, 0)`);
+splitC.setAttribute('transform', `translate(${offset}, 0)`);
+splitR.setAttribute('opacity', (snareHit * 0.75).toFixed(2));
+splitC.setAttribute('opacity', (snareHit * 0.75).toFixed(2));
+```
+
+### Jagged Guitar Distortion Wave
+```js
+function updateDistortionWave(pathEl, yBase, t, high, kick) {
+  let d = '';
+  for (let x = 0; x <= 1920; x += 32) {
+    const spike = ((x / 32) % 2 === 0 ? 1 : -1) * (12 + high * 90 + kick * 65);
+    const mod = Math.sin(x * 0.015 + t * 18) * spike;
+    d += (x === 0 ? 'M' : 'L') + x + ',' + (yBase + mod).toFixed(1);
+  }
+  pathEl.setAttribute('d', d);
+}
+```
+
+---
+
+## 8. Orchestral 12-String Resonance & Shoegaze Zero-Filter Bokeh
+For **Shoegaze / Dream Pop**, never blur 30 circles with `feGaussianBlur`—use one `radialGradient`:
+```xml
+<radialGradient id="bokeh-orb">
+  <stop offset="0%" stop-color="#f472b6" stop-opacity="0.45" />
+  <stop offset="70%" stop-color="#7dd3fc" stop-opacity="0.18" />
+  <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
+</radialGradient>
+```
+For **Orchestral**, vibrate 12 parallel horizontal strings (`y0 + idx * 24`) using `Math.sin(t * (6 + idx * 0.7)) * (4 + mid * 28)` at the midpoint control of a quadratic Bézier `M0,y Q960,yMid 1920,y`.
