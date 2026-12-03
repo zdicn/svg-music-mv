@@ -235,3 +235,35 @@ Before the cut (`t = 31.2 -> 32.0`), zoom `#camera-rig` into a central glowing c
 
 ### D. Atmospheric Occlusion (Fog / Ink Sweep)
 Sweep an oversized soft gradient blob across `x: -600 -> 2520` over `1.0s`; swap Scene 1 -> Scene 2 at the exact midpoint (`0.5s`) when the blob covers the frame.
+
+---
+
+## 10. Hybrid `<canvas>` Particles & Optional Libraries
+Keep the default MV **zero-dependency & offline-safe**. When a scene calls for heavy particles or arbitrary morphing, use these deterministic patterns:
+
+### A. Zero-Dependency Hybrid `<canvas>` + SVG Layer (1,000+ Rain / Snow / Stars)
+Place `<canvas id="bg-particles" width="1920" height="1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>` *behind* `<svg id="mv-svg">`, and draw deterministic particles inside `renderFrame(t)`:
+```js
+const ctx = document.getElementById('bg-particles').getContext('2d');
+function drawCanvasParticles(t, energy, high) {
+  ctx.clearRect(0, 0, 1920, 1080);
+  ctx.fillStyle = `rgba(226, 232, 240, ${(0.35 + high * 0.45).toFixed(2)})`;
+  for (let i = 0; i < stars.length; i++) {
+    const p = stars[i];
+    const y = ((p.y0 + t * p.speedY) % 1080 + 1080) % 1080;
+    const x = p.x0 + Math.sin(t * p.driftFreq + p.phase) * p.driftAmp;
+    ctx.beginPath();
+    ctx.arc(x, y, p.r * (1 + energy * 0.3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+```
+
+### B. Optional Libraries (Deterministic Integration)
+- **`flubber`** (arbitrary SVG path morphing, e.g., boat -> bird):
+  `const morph = flubber.interpolate(pathA, pathB, { maxSegmentLength: 4 });` -> inside `renderFrame(t)`: `heroPath.setAttribute('d', morph(progress));`
+- **`rough.js`** (hand-drawn Rock Zine / storybook ink):
+  Generate static sketchy paths once at startup via `rough.svg(svgEl).path(...)`, then animate transforms/opacity in `renderFrame(t)`.
+- **`GSAP`** (complex multi-element choreography):
+  Create `const tl = gsap.timeline({ paused: true });` at startup, then inside `renderFrame(t)` call `tl.seek(t);` (never let GSAP auto-play during `?export=1`).
+- *Offline tip*: If using any external library, prefer bundling/inlining it or verifying network availability before export.
