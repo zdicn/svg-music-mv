@@ -49,10 +49,14 @@ python scripts/check_env.py
 - `ffmpeg` / `ffprobe` are used for audio analysis and MP4 muxing.
 - `playwright` (with Chromium) is required only in Step 5 for MP4 export.
 
-### Step 2: Analyze the Audio
-Extract exact duration, energy curve, bass pulse, and beat/onset timestamps:
+### Step 2: Analyze the Audio (and Optional LRC Lyrics)
+Extract exact duration, energy curve, 3-band frequencies (`bass`, `mid`, `high`), and beat/onset timestamps:
 ```bash
 python scripts/analyze_audio.py "<audio_path>" --out "<work_dir>/audio_analysis.json"
+```
+If the user provides an `.lrc` lyric file, convert it to `LYRICS` JSON:
+```bash
+python scripts/parse_lrc.py "<lyrics.lrc>" --out "<work_dir>/lyrics.json"
 ```
 This produces `audio_analysis.json` containing:
 - `duration`: total seconds
@@ -90,9 +94,11 @@ Once the user is satisfied, verify `playwright` and `ffmpeg` are ready (from `ch
   ```bash
   python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_draft.mp4" --draft
   ```
-- **Final HD** (1080p @ 30fps):
+- **Final HD** (supports `--aspect 16:9 | 9:16 | 1:1`, `--workers N` parallel rendering, and `--cover` poster capture):
   ```bash
-  python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_final.mp4" --fps 30 --width 1920 --height 1080
+  python scripts/export_mp4.py --html "<work_dir>/mv.html" --audio "<audio_path>" --out "<work_dir>/mv_final.mp4" --aspect 16:9 --workers 4 --cover "<work_dir>/cover.png"
   ```
+
+For complete aesthetic benchmarks, inspect [examples/eastern_ink_mv.html](examples/eastern_ink_mv.html) and [examples/cyber_neon_mv.html](examples/cyber_neon_mv.html).
 
 Report the output file path, resolution, duration, and file size to the user.

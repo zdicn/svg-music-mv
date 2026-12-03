@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Neon MV — NEON HORIZON (Example)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #040408; overflow: hidden; font-family: "Inter", "Segoe UI", sans-serif; }
+    #stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    svg#mv-svg { width: 100%; height: 100%; display: block; }
+    #controls {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+      background: rgba(8, 8, 16, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 999px;
+      width: min(640px, 90vw); color: #e2e8f0;
+    }
+    body.export-mode #controls { display: none !important; }
+    #play-btn { background: #00f5d4; color: #05050a; border: none; border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #seek { flex: 1; accent-color: #f72585; cursor: pointer; }
+    #time-label { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 84px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <svg id="mv-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky-neon" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#05050a" />
+          <stop offset="55%" stop-color="#1a0633" />
+          <stop offset="100%" stop-color="#4c094d" />
+        </linearGradient>
+        <linearGradient id="sun-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffbe0b" />
+          <stop offset="50%" stop-color="#fb5607" />
+          <stop offset="100%" stop-color="#f72585" />
+        </linearGradient>
+        <filter id="glow-neon" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="14" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <clipPath id="sun-slices">
+          <rect x="660" y="140" width="600" height="220" />
+          <rect x="660" y="374" width="600" height="32" />
+          <rect x="660" y="422" width="600" height="26" />
+          <rect x="660" y="466" width="600" height="20" />
+          <rect x="660" y="504" width="600" height="14" />
+        </clipPath>
+      </defs>
+
+      <rect width="1920" height="1080" fill="url(#sky-neon)" />
+
+      <g id="camera-rig">
+        <!-- Sliced Synthwave Sun -->
+        <circle id="sun-glow" cx="960" cy="370" r="230" fill="#f72585" opacity="0.22" filter="url(#glow-neon)" />
+        <circle id="sun-core" cx="960" cy="370" r="200" fill="url(#sun-grad)" clip-path="url(#sun-slices)" />
+
+        <!-- Horizon & Perspective Grid Floor -->
+        <rect x="-100" y="590" width="2120" height="540" fill="#06040d" />
+        <line x1="-100" y1="590" x2="2020" y2="590" stroke="#00f5d4" stroke-width="3" filter="url(#glow-neon)" />
+        <g id="grid-lines" stroke="#00f5d4" stroke-width="1.5" opacity="0.55"></g>
+
+        <!-- Reactive Audio Ring -->
+        <path id="pulse-ring" d="" fill="none" stroke="#f72585" stroke-width="3.5" filter="url(#glow-neon)" />
+      </g>
+
+      <!-- Kinetic Typography -->
+      <text id="lyric-text" x="960" y="965" text-anchor="middle" fill="#ffffff" font-size="52" font-weight="800" letter-spacing="8" filter="url(#glow-neon)"></text>
+    </svg>
+  </div>
+
+  <div id="controls">
+    <button id="play-btn">Play Demo</button>
+    <input id="seek" type="range" min="0" max="16" step="0.05" value="0" />
+    <span id="time-label">00:00 / 00:16</span>
+  </div>
+
+  <script>
+    const DURATION = 16;
+    const BEATS = Array.from({ length: 32 }, (_, i) => i * 0.5); // 120 BPM
+    const LYRICS = [
+      { start: 0.5, end: 4.0, text: "INTO THE NEON HORIZON" },
+      { start: 4.5, end: 8.0, text: "PULSE OF THE ELECTRIC NIGHT" },
+      { start: 8.5, end: 12.0, text: "CHROMA WAVES COLLIDE" },
+      { start: 12.5, end: 15.8, text: "NEVER FADE AWAY" }
+    ];
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    function beatPulse(t, decay = 0.16) {
+      let peak = 0;
+      for (let i = 0; i < BEATS.length; i++) {
+        const dt = t - BEATS[i];
+        if (dt >= 0 && dt < decay * 3) peak = Math.max(peak, Math.exp(-dt / decay));
+      }
+      return peak;
+    }
+
+    // Build perspective grid lines
+    const gridGroup = document.getElementById('grid-lines');
+    const radialLines = [];
+    for (let i = -10; i <= 10; i++) {
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', 960 + i * 45);
+      l.setAttribute('y1', 590);
+      l.setAttribute('x2', 960 + i * 260);
+      l.setAttribute('y2', 1120);
+      gridGroup.appendChild(l);
+      radialLines.push(l);
+    }
+    const hLines = Array.from({ length: 10 }, () => {
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', -100);
+      l.setAttribute('x2', 2020);
+      gridGroup.appendChild(l);
+      return l;
+    });
+
+    const rig = document.getElementById('camera-rig');
+    const sunGlow = document.getElementById('sun-glow');
+    const pulseRing = document.getElementById('pulse-ring');
+    const lyricText = document.getElementById('lyric-text');
+
+    window.renderFrame = function renderFrame(t) {
+      const pulse = beatPulse(t);
+      const energy = 0.5 + 0.4 * Math.sin(t * 1.2);
+
+      // Snappy beat-locked camera zoom
+      const zoom = 1.0 + pulse * 0.025;
+      rig.setAttribute('transform', `translate(960 540) scale(${zoom.toFixed(4)}) translate(-960 -540)`);
+
+      sunGlow.setAttribute('r', (220 + pulse * 45).toFixed(1));
+      sunGlow.setAttribute('opacity', (0.18 + pulse * 0.25).toFixed(2));
+
+      // Scrolling horizontal perspective lines
+      const scroll = (t * 1.4) % 1;
+      hLines.forEach((l, idx) => {
+        const p = (idx + scroll) / hLines.length;
+        const y = 590 + Math.pow(p, 2.2) * 520;
+        l.setAttribute('y1', y.toFixed(1));
+        l.setAttribute('y2', y.toFixed(1));
+        l.setAttribute('opacity', (0.2 + p * 0.7).toFixed(2));
+      });
+
+      // Radial synth ring
+      let d = '';
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const r = 235 + pulse * 30 + Math.sin(a * 8 + t * 5) * (8 + energy * 18);
+        const x = 960 + Math.cos(a) * r;
+        const y = 370 + Math.sin(a) * r;
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      pulseRing.setAttribute('d', d + 'Z');
+
+      const line = LYRICS.find((l) => t >= l.start && t <= l.end);
+      if (line) {
+        const fade = Math.min(clamp((t - line.start) / 0.18, 0, 1), clamp((line.end - t) / 0.18, 0, 1));
+        lyricText.textContent = line.text;
+        lyricText.setAttribute('opacity', fade.toFixed(2));
+        lyricText.setAttribute('letter-spacing', (8 + pulse * 6).toFixed(1));
+      } else {
+        lyricText.textContent = '';
+      }
+    };
+
+    if (new URLSearchParams(window.location.search).get('export') === '1') {
+      document.body.classList.add('export-mode');
+      window.renderFrame(0);
+    } else {
+      const btn = document.getElementById('play-btn');
+      const seek = document.getElementById('seek');
+      const lbl = document.getElementById('time-label');
+      let playing = false, curT = 0, lastTs = 0;
+      const fmt = (s) => `00:${String(Math.floor(s)).padStart(2, '0')}`;
+      const draw = (t) => {
+        window.renderFrame(t);
+        seek.value = t;
+        lbl.textContent = `${fmt(t)} / 00:${DURATION}`;
+      };
+      const loop = (ts) => {
+        if (!playing) return;
+        if (lastTs) curT = (curT + (ts - lastTs) / 1000) % DURATION;
+        lastTs = ts;
+        draw(curT);
+        requestAnimationFrame(loop);
+      };
+      btn.addEventListener('click', () => {
+        playing = !playing;
+        btn.textContent = playing ? 'Pause' : 'Play Demo';
+        lastTs = 0;
+        if (playing) requestAnimationFrame(loop);
+      });
+      seek.addEventListener('input', () => {
+        curT = parseFloat(seek.value) || 0;
+        draw(curT);
+      });
+      draw(0);
+    }
+  </script>
+</body>
+</html>

@@ -6,10 +6,11 @@ Compatible with **WorkBuddy**, **Antigravity**, **Claude Code**, **Cursor**, **C
 
 ## Features
 
-- **Zero-dependency Audio Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, beat onsets, energy curves, and multi-band frequency envelopes.
+- **Zero-dependency 3-Band Audio Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, beat onsets, overall energy, and `bass` / `mid` / `high` frequency curves.
+- **LRC Lyric Sync** (`scripts/parse_lrc.py`): Converts `.lrc` files into timed `LYRICS` JSON.
 - **Deterministic `renderFrame(t)` Architecture**: 100% frame-accurate sync between browser preview and MP4 export—no dropped frames.
-- **Curated Aesthetic System** (`references/visual_styles.md`, `references/svg_fx_cookbook.md`): Rich SVG palettes, camera choreography, film grain/glow filters, and genre-specific visual archetypes.
-- **Interactive Preview + MP4 Export** (`templates/mv_player.html`, `scripts/export_mp4.py`): Preview in any browser, iterate on feedback, and export 720p draft or 1080p HD MP4 via Playwright + FFmpeg.
+- **9 Genre Archetypes & Editorial Cinema Aesthetics** (`references/visual_styles.md`, `references/svg_fx_cookbook.md`, `examples/`): Poetic Silhouette, Cyber Neon, Bauhaus, Kinetic Typography, Cosmic Orbital, Eastern Ink (`山月行`), Retro Risograph, Liquid Chrome, and Brutalist Monochrome.
+- **Multi-Aspect Parallel MP4 Export** (`scripts/export_mp4.py`): Supports `16:9`, `9:16` (vertical), and `1:1` presets, `--workers N` parallel Chromium rendering, `--draft` mode, and `--cover` poster PNG export.
 
 ## Installation
 
