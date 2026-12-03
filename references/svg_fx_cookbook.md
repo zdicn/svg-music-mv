@@ -80,20 +80,23 @@ function applyCamera(rigEl, t, bass, energy) {
 
 ---
 
-## 3. Beat Impulse Envelope (`beatPulse`)
-Returns `1.0` on a beat onset and decays exponentially to `0.0`:
+## 3. Beat Impulse Envelope (`beatEnvelope` with Anticipation)
+Returns a slight `-0.12` pre-beat anticipation dip right before impact, snaps to `1.0` on the beat, and decays exponentially:
 
 ```js
-function beatPulse(t, beats, decay = 0.22) {
-  let peak = 0;
+function beatEnvelope(t, beats, { decay = 0.16, anticipation = 0.035 } = {}) {
+  let val = 0;
   for (let i = 0; i < beats.length; i++) {
     const dt = t - beats[i];
-    if (dt >= 0 && dt < decay * 3) {
-      const val = Math.exp(-dt / decay);
-      if (val > peak) peak = val;
+    if (dt >= -anticipation && dt < 0) {
+      const dip = -0.12 * (1 + dt / anticipation);
+      if (dip < val) val = dip;
+    } else if (dt >= 0 && dt < decay * 3.5) {
+      const hit = Math.exp(-dt / decay);
+      if (hit > val) val = hit;
     }
   }
-  return peak;
+  return val;
 }
 ```
 

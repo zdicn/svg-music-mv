@@ -75,7 +75,27 @@ def normalize_curve(values: list[float]) -> list[float]:
     return [round(v / peak, 4) for v in values]
 
 
-def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> dict:
+def _detect_peaks(flux: list[float], step_sec: float, min_gap_sec: float = 0.24, mult: float = 1.65) -> list[float]:
+    if not flux:
+        return []
+    mean_flux = sum(flux) / len(flux)
+    threshold = max(0.035, mean_flux * mult)
+    min_gap_steps = max(2, int(min_gap_sec / step_sec))
+    last_beat = -min_gap_steps
+    peaks: list[float] = []
+    for i in range(1, len(flux) - 1):
+        if (
+            flux[i] > threshold
+            and flux[i] >= flux[i - 1]
+            and flux[i] > flux[i + 1]
+            and (i - last_beat) >= min_gap_steps
+        ):
+            peaks.append(round(i * step_sec, 3))
+            last_beat = i
+    return peaks
+
+
+def compute_features(samples: array.array, sr: int, step_sec: float = 0.02) -> dict:
     hop = max(1, int(sr * step_sec))
     n = len(samples)
     energy_raw: list[float] = []
@@ -122,35 +142,29 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> di
     mid = normalize_curve(mid_raw)
     high = normalize_curve(high_raw)
 
-    # Onset / beat peak detection on combined bass + energy derivative
-    beats: list[float] = []
-    flux = [0.0]
-    for i in range(1, len(energy)):
-        df = max(0.0, (bass[i] - bass[i - 1]) * 0.65 + (energy[i] - energy[i - 1]) * 0.35)
-        flux.append(df)
+    # Separate Kick (low-freq punch) and Snare/Clap (mid+high crisp transient)
+    kick_flux = [0.0] + [max(0.0, bass[i] - bass[i - 1]) for i in range(1, len(bass))]
+    snare_flux = [0.0] + [
+        max(0.0, (mid[i] - mid[i - 1]) * 0.5 + (high[i] - high[i - 1]) * 0.5)
+        for i in range(1, len(mid))
+    ]
+    combined_flux = [0.0] + [
+        max(0.0, (bass[i] - bass[i - 1]) * 0.6 + (energy[i] - energy[i - 1]) * 0.4)
+        for i in range(1, len(energy))
+    ]
 
-    mean_flux = sum(flux) / max(1, len(flux))
-    threshold = max(0.04, mean_flux * 1.6)
-    min_gap_steps = max(2, int(0.28 / step_sec))
-    last_beat = -min_gap_steps
-
-    for i in range(1, len(flux) - 1):
-        if (
-            flux[i] > threshold
-            and flux[i] >= flux[i - 1]
-            and flux[i] > flux[i + 1]
-            and (i - last_beat) >= min_gap_steps
-        ):
-            beats.append(round(i * step_sec, 2))
-            last_beat = i
+    kick_beats = _detect_peaks(kick_flux, step_sec, min_gap_sec=0.26, mult=1.65)
+    snare_beats = _detect_peaks(snare_flux, step_sec, min_gap_sec=0.22, mult=1.75)
+    beats = _detect_peaks(combined_flux, step_sec, min_gap_sec=0.26, mult=1.6)
 
     # Rough BPM estimate from median inter-beat interval
     estimated_bpm = 120.0
-    if len(beats) >= 4:
+    bpm_source = kick_beats if len(kick_beats) >= 4 else beats
+    if len(bpm_source) >= 4:
         intervals = [
-            beats[i] - beats[i - 1]
-            for i in range(1, len(beats))
-            if 0.28 <= (beats[i] - beats[i - 1]) <= 1.5
+            bpm_source[i] - bpm_source[i - 1]
+            for i in range(1, len(bpm_source))
+            if 0.28 <= (bpm_source[i] - bpm_source[i - 1]) <= 1.5
         ]
         if intervals:
             intervals.sort()
@@ -169,6 +183,8 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> di
         "mid": mid,
         "high": high,
         "beats": beats,
+        "kick_beats": kick_beats,
+        "snare_beats": snare_beats,
         "estimated_bpm": estimated_bpm,
     }
 
@@ -203,7 +219,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze audio for SVG MV sync.")
     parser.add_argument("audio", type=Path, help="Path to input audio file")
     parser.add_argument("--out", type=Path, default=Path("audio_analysis.json"), help="Output JSON path")
-    parser.add_argument("--step", type=float, default=0.1, help="Energy sampling interval in seconds")
+    parser.add_argument("--step", type=float, default=0.02, help="Energy sampling interval in seconds (default: 0.02)")
     args = parser.parse_args()
 
     if not args.audio.exists():

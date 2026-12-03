@@ -6,7 +6,8 @@ Compatible with **WorkBuddy**, **Antigravity**, **Claude Code**, **Cursor**, **C
 
 ## Features
 
-- **Zero-dependency 3-Band Audio Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, beat onsets, overall energy, and `bass` / `mid` / `high` frequency curves.
+- **20ms Precision 3-Band & Beat Analysis** (`scripts/analyze_audio.py`): Uses `ffmpeg`/`ffprobe` + Python stdlib to extract duration, BPM, `kick_beats`, `snare_beats`, and 50Hz `bass` / `mid` / `high` curves.
+- **4-Act Narrative Framework** (`references/narrative_guide.md`): Guides agents to craft cohesive 起·承·转·合 visual storytelling with a persistent protagonist motif, pre-drop anticipation, and emotional callbacks.
 - **LRC Lyric Sync** (`scripts/parse_lrc.py`): Converts `.lrc` files into timed `LYRICS` JSON.
 - **Deterministic `renderFrame(t)` Architecture**: 100% frame-accurate sync between browser preview and MP4 export—no dropped frames.
 - **9 Genre Archetypes & Editorial Cinema Aesthetics** (`references/visual_styles.md`, `references/svg_fx_cookbook.md`, `examples/`): Poetic Silhouette, Cyber Neon, Bauhaus, Kinetic Typography, Cosmic Orbital, Eastern Ink (`山月行`), Retro Risograph, Liquid Chrome, and Brutalist Monochrome.

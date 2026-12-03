@@ -134,12 +134,14 @@
     // 1. Replace ANALYSIS with contents of audio_analysis.json
     const ANALYSIS = {
       duration: 30,
-      energy_step: 0.1,
+      energy_step: 0.02,
       energy: [0.2, 0.4, 0.7, 0.5],
       bass: [0.1, 0.5, 0.8, 0.3],
       mid: [0.2, 0.6, 0.6, 0.4],
       high: [0.1, 0.3, 0.7, 0.2],
-      beats: [0.5, 1.0, 1.5, 2.0]
+      beats: [0.5, 1.0, 1.5, 2.0],
+      kick_beats: [0.5, 1.0, 1.5, 2.0],
+      snare_beats: [0.75, 1.25, 1.75]
     };
 
     // 2. Optional Lyrics: [{ start: 0.0, end: 4.5, text: "..." }, ...]
@@ -156,24 +158,42 @@
 
     function sampleCurve(curve, t) {
       if (!curve || curve.length === 0) return 0;
-      const step = ANALYSIS.energy_step || 0.1;
+      const step = ANALYSIS.energy_step || 0.02;
       const idxF = clamp(t / step, 0, curve.length - 1);
       const i0 = Math.floor(idxF);
       const i1 = Math.min(curve.length - 1, i0 + 1);
       return lerp(curve[i0], curve[i1], idxF - i0);
     }
 
-    function beatPulse(t, beats = ANALYSIS.beats, decay = 0.22) {
+    function beatPulse(t, beats = ANALYSIS.beats, decay = 0.16) {
       let peak = 0;
       for (let i = 0; i < beats.length; i++) {
         const dt = t - beats[i];
-        if (dt >= 0 && dt < decay * 3) {
+        if (dt >= 0 && dt < decay * 3.5) {
           const val = Math.exp(-dt / decay);
           if (val > peak) peak = val;
         }
       }
       return peak;
     }
+
+    // Fast-attack, slow-release envelope with optional pre-beat anticipation dip
+    function beatEnvelope(t, beats = ANALYSIS.kick_beats || ANALYSIS.beats, { decay = 0.16, anticipation = 0.035 } = {}) {
+      let val = 0;
+      for (let i = 0; i < beats.length; i++) {
+        const dt = t - beats[i];
+        if (dt >= -anticipation && dt < 0) {
+          const dip = -0.12 * (1 + dt / anticipation);
+          if (dip < val) val = dip;
+        } else if (dt >= 0 && dt < decay * 3.5) {
+          const hit = Math.exp(-dt / decay);
+          if (hit > val) val = hit;
+        }
+      }
+      return val;
+    }
+
+    const sceneProgress = (t, start, end) => clamp((t - start) / Math.max(0.001, end - start), 0, 1);
 
     function applyCamera(rigEl, t, bass, energy) {
       const zoom = 1.0 + 0.03 * Math.sin(t * 0.22) + bass * 0.02;

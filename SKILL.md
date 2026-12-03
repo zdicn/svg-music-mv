@@ -61,27 +61,28 @@ python scripts/parse_lrc.py "<lyrics.lrc>" --out "<work_dir>/lyrics.json"
 This produces `audio_analysis.json` containing:
 - `duration`: total seconds
 - `estimated_bpm`: tempo estimate
-- `beats`: list of beat/onset timestamps (seconds)
-- `energy_step`: sampling interval (default `0.1`s)
+- `beats` / `kick_beats` / `snare_beats`: 20ms-precision onset timestamps (seconds) separating low-end kicks from mid-high snares/claps
+- `energy_step`: sampling interval (default `0.02`s / 50Hz)
 - `energy`: normalized `[0..1]` overall energy array
 - `bass`: normalized `[0..1]` low-frequency energy (`<=160 Hz`, kick/sub-bass)
 - `mid`: normalized `[0..1]` mid-frequency energy (`160–2200 Hz`, vocals/melody)
 - `high`: normalized `[0..1]` high-frequency energy (`>=2200 Hz`, hi-hats/air)
 - `sections`: suggested structural segments (`intro`, `verse_mid`, `chorus_high`, `outro` hints)
 
-### Step 3: Propose a Visual Storyboard
-Before writing the full MV code, briefly present a **Storyboard** to the user (or proceed directly if they asked for a full draft):
-1. **Visual Style**: Pick or blend from the 9 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome).
-2. **Aesthetic Discipline**: Follow the **3-Layer Depth Architecture** (Atmosphere -> Story & Form -> Texture & Framing) and **70/20/10 Color Ratio** to avoid generic visuals.
-3. **Scene Breakdown**: Map the user's imagery/metaphors onto the timestamps from `audio_analysis.json` (e.g., `0:00–0:24` calm intro, `0:24–0:58` rising verse, `0:58–1:32` explosive chorus).
+### Step 3: Design the Narrative Arc & Storyboard
+Before writing the full MV code, design a **4-Act Visual Narrative (起·承·转·合)** following [references/narrative_guide.md](references/narrative_guide.md):
+1. **Protagonist Motif & Metamorphosis**: Define a persistent visual subject that evolves from Act I to Act IV rather than disconnected abstract loops.
+2. **Visual Style**: Pick or blend from the 9 archetypes in [references/visual_styles.md](references/visual_styles.md) (Poetic Silhouette, Cyber Neon, Bauhaus Constructivism, Kinetic Editorial Typography, Cosmic Orbital, Eastern Ink & Paper, Retro Risograph, Liquid Chrome, Brutalist Monochrome).
+3. **Aesthetic Discipline**: Follow the **3-Layer Depth Architecture** (Atmosphere -> Story & Form -> Texture & Framing) and **70/20/10 Color Ratio** to avoid generic visuals.
+4. **4-Act Scene & Beat Mapping**: Map the user's imagery/metaphors onto `audio_analysis.json` timestamps, including a **0.5s pre-drop breath** before the chorus climax.
 
 ### Step 4: Build the Interactive SVG MV (`mv.html`)
 1. Copy or adapt [templates/mv_player.html](templates/mv_player.html) into the user's output folder (e.g., `<work_dir>/mv.html`), alongside a relative or local reference to the audio file.
 2. Consult [references/svg_fx_cookbook.md](references/svg_fx_cookbook.md) for reusable `<defs>` (analog `#film-grain`, `#ink-wash`, glow filters, `#halftone` patterns, cinema letterbox, stroke-draw animations, deterministic particles).
 3. Embed the `audio_analysis.json` data and implement `window.renderFrame(t)`:
    - Drive `#camera-rig` with `applyCamera(cameraRig, t, bass, energy)` for subtle cinematic motion.
-   - Map `bass`, `mid`, `high`, and `beatPulse(t)` to distinct visual layers (never animate everything with a single value).
-   - Use `lerp`, `clamp`, and easing helpers for smooth scene transitions.
+   - Use `beatEnvelope(t, ANALYSIS.kick_beats)` for heavy camera/core impacts (with pre-beat anticipation) and `beatEnvelope(t, ANALYSIS.snare_beats)` for crisp geometric/lyric accents; drive continuous motion with `mid` and `high`.
+   - Use `sceneProgress(t, start, end)` and `sceneOpacity(t, start, end, fade)` to choreograph the 4-Act story progression.
    - If lyrics are available, render synchronized kinetic typography with entrance/exit animations.
    - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling.
 4. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
