@@ -84,7 +84,15 @@ Before writing the full MV code, design a **4-Act Visual Narrative (起·承·�
    - Use `beatEnvelope(t, ANALYSIS.kick_beats)` for heavy camera/core impacts (with pre-beat anticipation) and `beatEnvelope(t, ANALYSIS.snare_beats)` for crisp geometric/lyric accents; drive continuous motion with `mid` and `high`.
    - Use `sceneProgress(t, start, end)` and `sceneOpacity(t, start, end, fade)` to choreograph the 4-Act story progression.
    - If lyrics are available, render synchronized kinetic typography with entrance/exit animations.
-   - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling.
+   - Keep `viewBox="0 0 1920 1080"` for crisp 16:9 HD scaling (or `0 0 1080 1920` / `0 0 1080 1080` when targeting `9:16` / `1:1`, shifting the visual center accordingly).
+
+### SVG Engineering Guardrails (Avoid Common Pitfalls)
+Follow these rules strictly so both browser preview and Playwright MP4 export stay fast, crisp, and glitch-free:
+1. **No CSS `transition` or `@keyframes` on MV elements**: In `?export=1` mode, Playwright jumps directly to `t` and captures immediately—CSS transitions will lag or freeze. Compute every value directly inside `renderFrame(t)`.
+2. **Filter Performance**: Never apply `feGaussianBlur` or `feTurbulence` (`#film-grain`, `#ink-wash`) to dozens of moving particles or per-frame animated `<g>` groups. Use `radialGradient` (bright center -> `stop-opacity="0"` edge) for glowing particles, and keep heavy filters on static layers or 1–2 hero elements.
+3. **Zero Per-Frame DOM Creation**: Create all particles/lines once at startup; inside `renderFrame(t)`, only mutate attributes (`setAttribute`).
+4. **10% Background Bleed**: Because `#camera-rig` pans and zooms, size background `<rect>` and terrain paths with at least 10% bleed (e.g., `x="-150" y="-150" width="2220" height="1380"`) so edges never expose blank bars.
+5. **Reliable Fonts**: Prefer clean local/system font stacks (e.g., `"PingFang SC", "Microsoft YaHei", "Noto Serif SC", sans-serif`) rather than slow external font CDNs that delay `networkidle`.
 4. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
 5. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
 
