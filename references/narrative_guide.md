@@ -64,3 +64,23 @@ Exploding particles impress for 3 seconds; **recognition of one's own life** sta
    Use `heartbeatPulse(t, bpm)` (`lub-dub` double-beat with a resting pause) for fragile, intimate moments instead of robotic uniform pulsing, and give lyrics a gentle `0.4s–0.8s` breath before full brightness.
 5. **State-Changed Callback (首尾呼应的微小改变)**:
    Return to Act I's exact composition in Act IV, changing only **one poignant detail** (e.g., the dark window now has a warm light; the lone bench now catches dawn light; the storm clouds have parted).
+
+---
+
+## 5. Cinematography & Short-Drama Vocabulary (视听语言专业词典)
+Use real film/short-drama shot terminology in `storyboard.md` so every cut has clear directorial intent:
+
+- **Shot Sizes (景别)**:
+  - **WS / EWS (远景 / 大远景)**: Establish world & atmosphere (opening, loneliness, finale).
+  - **MS (中景)**: Everyday interaction, walking side-by-side, dialogue/storytelling workhorse.
+  - **CU / ECU (特写 / 大特写)**: Hands touching, vinyl needle, eyes, glowing lamp—maximum emotional punch.
+- **Camera Angles & POV (视角)**:
+  - **Eye-Level (平视)**: Intimate, relatable "this is my life" realism.
+  - **Low Angle (仰拍)**: Heroic, energetic, towering buildings or chorus climax.
+  - **High Angle / Top-Down (俯拍 / 上帝视角)**: Fate, city grids, isolation, or spinning vinyl/coffee cup.
+  - **POV (主观视角)**: Looking through a train window, phone screen, or doorway.
+  - **Dutch Angle (倾斜镜头 `rotate(±4deg)`)**: Unease, rock/punk rebellion, or comedic plot twists.
+- **Camera Moves (运镜)**:
+  - **Push-In (缓推)**: Build tension or intimacy into a chorus; **Pull-Back (缓拉)**: Reveal bigger world or emotional release in Outro.
+  - **Tracking / Parallax Pan (横移跟拍)**: Follow character walking past poles, trees, or city lights.
+  - **Whip-Pan (甩镜)** & **Match Cut (匹配剪辑)**: High-energy or seamless narrative transitions.
