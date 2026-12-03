@@ -207,6 +207,48 @@ def compute_features(samples: array.array, sr: int, step_sec: float = 0.02) -> d
         "snare_beats": snare_beats,
         "downbeats": downbeats,
         "estimated_bpm": estimated_bpm,
+        "mood_profile": compute_mood_profile(energy, bass, mid, high, kick_beats, estimated_bpm, len(energy) * step_sec),
+    }
+
+
+def compute_mood_profile(
+    energy: list[float],
+    bass: list[float],
+    mid: list[float],
+    high: list[float],
+    kick_beats: list[float],
+    bpm: float,
+    duration: float,
+) -> dict:
+    """Summarize audio timbre, rhythm density, and mood hints for non-audio LLMs."""
+    n = max(1, len(energy))
+    avg_e = sum(energy) / n
+    avg_b = sum(bass) / n
+    avg_m = sum(mid) / n
+    avg_h = sum(high) / n
+    total_band = max(1e-6, avg_b + avg_m + avg_h)
+
+    brightness = round(avg_h / total_band, 3)
+    warmth = round((avg_b + avg_m * 0.5) / total_band, 3)
+    beat_density = round(len(kick_beats) / max(1.0, duration), 2)  # kicks per sec
+    e_sorted = sorted(energy)
+    dynamic_contrast = round(e_sorted[int(n * 0.9)] - e_sorted[int(n * 0.1)], 3)
+
+    tags: list[str] = []
+    tags.append("fast-tempo" if bpm >= 122 else ("mid-tempo" if bpm >= 92 else "slow-tempo"))
+    tags.append("punchy-drums" if beat_density >= 1.1 else ("steady-groove" if beat_density >= 0.45 else "ambient-soft"))
+    tags.append("bright-crisp" if brightness >= 0.28 else "warm-dark")
+    if dynamic_contrast >= 0.45:
+        tags.append("dramatic-builds")
+    elif avg_e < 0.35:
+        tags.append("intimate-quiet")
+
+    return {
+        "brightness": brightness,
+        "warmth": warmth,
+        "beat_density_per_sec": beat_density,
+        "dynamic_contrast": dynamic_contrast,
+        "mood_tags": tags,
     }
 
 

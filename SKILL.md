@@ -42,6 +42,8 @@ Ensure you have:
 - **Optional visual assets** (user-uploaded character PNG/JPG/SVG illustrations to composite into SVG scenes via `<image>`)
 - **Lyrics / Subtitles** (optional `.lrc`, `.srt`, `.vtt`, or plain text)
 
+*(If the track is an instrumental with no lyrics or mood description and your runtime cannot natively hear audio, run Step 2 first and use the extracted `estimated_bpm` + `mood_profile.mood_tags` to ask the user one quick question confirming their preferred visual style.)*
+
 Run the environment check to see what tools are available:
 ```bash
 python scripts/check_env.py
@@ -69,6 +71,7 @@ python scripts/parse_lrc.py "<lyrics_or_subs>" --out "<work_dir>/lyrics.json"
 This produces `audio_analysis.json` containing:
 - `duration`: total seconds
 - `estimated_bpm`: autocorrelation tempo estimate (`70–175` BPM)
+- `mood_profile`: timbre & rhythm summary (`brightness`, `warmth`, `beat_density_per_sec`, `dynamic_contrast`, `mood_tags`) for non-audio agents
 - `beats` / `kick_beats` / `snare_beats` / `downbeats`: 20ms-precision onset timestamps (seconds) plus phase-locked bar-1 `downbeats`
 - `energy_step`: sampling interval (default `0.02`s / 50Hz)
 - `energy`: normalized `[0..1]` overall energy array
