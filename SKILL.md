@@ -93,6 +93,11 @@ Follow these rules strictly so both browser preview and Playwright MP4 export st
 3. **Zero Per-Frame DOM Creation**: Create all particles/lines once at startup; inside `renderFrame(t)`, only mutate attributes (`setAttribute`).
 4. **10% Background Bleed**: Because `#camera-rig` pans and zooms, size background `<rect>` and terrain paths with at least 10% bleed (e.g., `x="-150" y="-150" width="2220" height="1380"`) so edges never expose blank bars.
 5. **Reliable Fonts**: Prefer clean local/system font stacks (e.g., `"PingFang SC", "Microsoft YaHei", "Noto Serif SC", sans-serif`) rather than slow external font CDNs that delay `networkidle`.
+
+### Long-Duration Videos (>10 min Tutorials / Podcasts)
+- **Reduce Analysis Size**: Use `--step 0.05` or `0.1` in `analyze_audio.py` to keep embedded JSON lightweight.
+- **Lower FPS for Explainers**: Use `--fps 24` or `--fps 15` in `export_mp4.py` for diagram/tutorial videos to cut render time in half.
+- **Split by Chapters**: Render 3–5 minute chapters as separate HTML/MP4 files (with chapter title cards every 2–4 minutes), then merge losslessly with `ffmpeg -f concat -safe 0 -i chapters.txt -c copy final.mp4`.
 4. Instruct the user how to preview `mv.html` in their browser (note: if opening via `file://` restricts anything, start a quick local server `python -m http.server` in `<work_dir>` and share `http://localhost:<port>/mv.html`).
 5. **Iterate**: Adjust colors, pacing, SVG motifs, or lyrics timing based on the user's feedback until they approve.
 
