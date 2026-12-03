@@ -467,3 +467,20 @@ Embed user-provided character art (PNG/JPG) into SVG scenes so it inherits camer
   <text x="0" y="175" text-anchor="middle" font-size="26" font-weight="800" fill="#18181b">WHO'S NEXT?</text>
 </g>
 ```
+
+---
+
+## 17. 2D Vector Craft & Character / Prop / Scene / Weather Harmony
+
+### A. Cel-Shading, Rim Light & Unified Outlines (No Flat Circles)
+Never draw props as bare single-fill `<circle>`/`<ellipse>`. Layer:
+1. **Base organic Bézier silhouette** (with consistent `stroke="#2b2118" stroke-width="4" stroke-linejoin="round"` for illustrated styles)
+2. **Crescent cel-shadow** on the opposite side of the scene's light source (`opacity="0.22"`)
+3. **Crisp rim highlight arc + specular dot** facing the light source (`stroke="#ffffff" stroke-linecap="round" opacity="0.65"`)
+4. **Micro-details**: rivets on pans, seeds on cut fruit, sizzle sparks, or minimal expressive eyes/sweat-drops for humorous scenes.
+
+### B. Shared World Physics (Characters + Props + Weather)
+Make characters, props, and weather feel like they inhabit **one unified world**:
+- **Unified Wind Phase**: Drive tree sway, character scarf/hair, and drifting rain/petals with the same wind phase `Math.sin(t * 1.8)` so everything responds to the same breeze.
+- **Unified Light & Reflections**: When a warm lamp turns on or lightning flashes (`flashCut`), tint both the character rim-light and nearby prop/ground reflections in the same frame.
+- **Weather Layers**: Put distant mist/rain behind the character (`opacity: 0.25`) and fast foreground rain/petals in front (`opacity: 0.55`) for instant 2.5D depth.
