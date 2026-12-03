@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Analyze an audio file using ffmpeg/ffprobe and output beat & energy JSON.
+
+Zero third-party Python dependencies required (uses stdlib `array` + `math`).
+"""
+
+import argparse
+import array
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def probe_audio(audio_path: Path) -> dict:
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise RuntimeError("ffprobe not found on PATH. Please install FFmpeg.")
+    cmd = [
+        ffprobe,
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration:stream=sample_rate,channels,codec_name",
+        "-of",
+        "json",
+        str(audio_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    data = json.loads(proc.stdout)
+    fmt = data.get("format", {})
+    stream = (data.get("streams") or [{}])[0]
+    return {
+        "duration": float(fmt.get("duration", 0.0)),
+        "sample_rate": int(stream.get("sample_rate", 44100)),
+        "channels": int(stream.get("channels", 2)),
+        "codec": stream.get("codec_name", "unknown"),
+    }
+
+
+def decode_mono_pcm(audio_path: Path, target_sr: int = 11025) -> array.array:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg not found on PATH. Please install FFmpeg.")
+    cmd = [
+        ffmpeg,
+        "-v",
+        "error",
+        "-i",
+        str(audio_path),
+        "-ac",
+        "1",
+        "-ar",
+        str(target_sr),
+        "-f",
+        "s16le",
+        "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, check=True)
+    samples = array.array("h")
+    samples.frombytes(proc.stdout)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    return samples
+
+
+def normalize_curve(values: list[float]) -> list[float]:
+    if not values:
+        return []
+    peak = max(values)
+    if peak <= 1e-9:
+        return [0.0] * len(values)
+    return [round(v / peak, 4) for v in values]
+
+
+def compute_features(samples: array.array, sr: int, step_sec: float = 0.1) -> dict:
+    hop = max(1, int(sr * step_sec))
+    n = len(samples)
+    energy_raw: list[float] = []
+    bass_raw: list[float] = []
+
+    # Simple 1-pole low-pass filter (~160 Hz cutoff) for bass energy proxy
+    rc = 1.0 / (2.0 * math.pi * 160.0)
+    dt = 1.0 / sr
+    alpha = dt / (rc + dt)
+    lp = 0.0
+
+    for start in range(0, n, hop):
+        end = min(n, start + hop)
+        count = end - start
+        if count <= 0:
+            break
+        sum_sq = 0.0
+        bass_sq = 0.0
+        for i in range(start, end):
+            x = samples[i] / 32768.0
+            sum_sq += x * x
+            lp = lp + alpha * (x - lp)
+            bass_sq += lp * lp
+        energy_raw.append(math.sqrt(sum_sq / count))
+        bass_raw.append(math.sqrt(bass_sq / count))
+
+    energy = normalize_curve(energy_raw)
+    bass = normalize_curve(bass_raw)
+
+    # Onset / beat peak detection on combined bass + energy derivative
+    beats: list[float] = []
+    flux = [0.0]
+    for i in range(1, len(energy)):
+        df = max(0.0, (bass[i] - bass[i - 1]) * 0.65 + (energy[i] - energy[i - 1]) * 0.35)
+        flux.append(df)
+
+    mean_flux = sum(flux) / max(1, len(flux))
+    threshold = max(0.04, mean_flux * 1.6)
+    min_gap_steps = max(2, int(0.28 / step_sec))
+    last_beat = -min_gap_steps
+
+    for i in range(1, len(flux) - 1):
+        if (
+            flux[i] > threshold
+            and flux[i] >= flux[i - 1]
+            and flux[i] > flux[i + 1]
+            and (i - last_beat) >= min_gap_steps
+        ):
+            beats.append(round(i * step_sec, 2))
+            last_beat = i
+
+    # Rough BPM estimate from median inter-beat interval
+    estimated_bpm = 120.0
+    if len(beats) >= 4:
+        intervals = [
+            beats[i] - beats[i - 1]
+            for i in range(1, len(beats))
+            if 0.28 <= (beats[i] - beats[i - 1]) <= 1.5
+        ]
+        if intervals:
+            intervals.sort()
+            median_ibi = intervals[len(intervals) // 2]
+            bpm = 60.0 / median_ibi
+            while bpm < 70:
+                bpm *= 2
+            while bpm > 175:
+                bpm /= 2
+            estimated_bpm = round(bpm, 1)
+
+    return {
+        "energy_step": step_sec,
+        "energy": energy,
+        "bass": bass,
+        "beats": beats,
+        "estimated_bpm": estimated_bpm,
+    }
+
+
+def suggest_sections(energy: list[float], step_sec: float, duration: float) -> list[dict]:
+    """Group energy into coarse 8-second windows to hint intro/verse/chorus/outro."""
+    if not energy or duration <= 0:
+        return []
+    win = max(1, int(8.0 / step_sec))
+    chunks = []
+    for i in range(0, len(energy), win):
+        seg = energy[i : i + win]
+        avg = sum(seg) / len(seg)
+        chunks.append((round(i * step_sec, 1), round(min(duration, (i + len(seg)) * step_sec), 1), avg))
+
+    overall_avg = sum(c[2] for c in chunks) / len(chunks)
+    sections = []
+    for idx, (s, e, avg) in enumerate(chunks):
+        if idx == 0 and avg < overall_avg * 0.9:
+            label = "intro"
+        elif idx == len(chunks) - 1 and avg < overall_avg * 0.9:
+            label = "outro"
+        elif avg >= overall_avg * 1.15:
+            label = "chorus_high"
+        else:
+            label = "verse_mid"
+        sections.append({"start": s, "end": e, "avg_energy": round(avg, 3), "hint": label})
+    return sections
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Analyze audio for SVG MV sync.")
+    parser.add_argument("audio", type=Path, help="Path to input audio file")
+    parser.add_argument("--out", type=Path, default=Path("audio_analysis.json"), help="Output JSON path")
+    parser.add_argument("--step", type=float, default=0.1, help="Energy sampling interval in seconds")
+    args = parser.parse_args()
+
+    if not args.audio.exists():
+        print(f"Error: Audio file not found: {args.audio}", file=sys.stderr)
+        return 1
+
+    meta = probe_audio(args.audio)
+    samples = decode_mono_pcm(args.audio, target_sr=11025)
+    features = compute_features(samples, sr=11025, step_sec=args.step)
+    sections = suggest_sections(features["energy"], args.step, meta["duration"])
+
+    result = {
+        "file": args.audio.name,
+        "duration": round(meta["duration"], 3),
+        "source_sample_rate": meta["sample_rate"],
+        "source_channels": meta["channels"],
+        "codec": meta["codec"],
+        **features,
+        "sections": sections,
+    }
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Analyzed {args.audio.name}: {result['duration']}s, ~{result['estimated_bpm']} BPM, {len(result['beats'])} beats -> {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
